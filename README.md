@@ -1,175 +1,175 @@
-# Night Garage — 3D Car Customizer
+# Night Garage — Kustomisasi Mobil 3D
 
-**Night Garage** is a browser-based 3D showroom and car-customization experience. Walk through a dark, cinematic garage, inspect a collection of three cars, then open the Workshop to change supported parts, paint, wheels, glass, and lighting. Configurations are saved locally in your browser; no account or backend is required.
+**Night Garage** adalah showroom 3D dan aplikasi kustomisasi mobil yang berjalan langsung di peramban. Pengunjung dapat menjelajahi garasi bernuansa malam, melihat koleksi tiga mobil, lalu membuka Workshop untuk mengganti komponen yang tersedia, cat, roda, kaca, dan pencahayaan. Konfigurasi disimpan secara lokal di peramban—tanpa akun dan tanpa server backend.
 
-> This repository contains a frontend-only project. The 3D experience runs in the browser using WebGL.
+> Proyek ini sepenuhnya berjalan di sisi frontend. Pengalaman 3D dirender di peramban menggunakan WebGL.
 
-![Night Garage — Nissan Skyline GT-R R34 in the showroom](public/poster/hero-desktop.jpg)
+![Night Garage — Nissan Skyline GT-R R34 di showroom](public/poster/hero-desktop.jpg)
 
-## Cars in the collection
+## Koleksi mobil
 
-| Car | Customization |
+| Mobil | Opsi kustomisasi |
 | --- | --- |
-| **Nissan Skyline GT-R R34** | Modular front and rear bumpers, side skirts, spoilers, mirrors, and wheels; live paint, glass, lighting, and underglow controls. |
-| **Porsche 911 Turbo S** | Integrated model with live paint, glass tint, wheel colour, headlights, and underglow. Its body and wheels are part of the model rather than separate interchangeable parts. |
-| **Collect 80s Wedge** | Integrated show car with live paint, lighting, and underglow controls. |
+| **Nissan Skyline GT-R R34** | Bumper depan dan belakang, side skirt, spoiler, spion, dan roda modular; warna dan jenis cat, kaca, pencahayaan, serta underglow dapat disesuaikan. |
+| **Porsche 911 Turbo S** | Model terintegrasi dengan pengaturan cat, tingkat gelap kaca, warna roda, lampu depan, dan underglow. Bodi dan roda menyatu dengan model, bukan komponen terpisah yang dapat ditukar. |
+| **Collect 80s Wedge** | Mobil pajangan dengan model terintegrasi serta pengaturan cat, pencahayaan, dan underglow. |
 
-The available Workshop categories depend on the selected car. Choosing a car that does not have modular body parts hides those categories instead of presenting unavailable controls.
+> Kategori yang tersedia di Workshop bergantung pada mobil yang dipilih. Kategori komponen modular disembunyikan jika mobil tidak mendukungnya.
 
-## Features
+## Fitur
 
-- **Three-room 3D showroom** — scroll through a connected garage with room labels, car specifications, a builds list, and project information.
-- **Workshop overlay** — customize the selected car without leaving the showroom.
-- **Modular R34 parts** — swap catalogued bumpers, skirts, spoilers, mirrors, and wheel models.
-- **Live material controls** — adjust supported body paint and finish, glass tint, wheel colour, headlights, and underglow.
-- **Free camera view** — orbit and zoom around the car in the Workshop; the camera also smoothly focuses on the selected category until the user takes control.
-- **Calibration mode** — inspect and adjust supported part transforms, then copy calibration values for catalog updates.
-- **Local persistence** — Zustand saves the current build in browser `localStorage`.
-- **Import and export** — transfer a build as JSON.
-- **Screenshot export** — save an image of the 3D canvas without the interface overlay.
-- **Poster-first loading** — a lightweight, locally stored hero image is shown before the 3D scene is loaded. The scene starts on user interaction, with a delayed fallback for passive visitors.
-- **Adaptive rendering quality** — lower-cost rendering settings are selected for smaller or lower-capability devices.
-- **Fallback handling** — model loading errors can fall back to procedural car or part geometry where supported.
+- **Showroom tiga ruang** — jelajahi garasi yang saling terhubung dengan menggulir halaman. Setiap ruang menampilkan label, spesifikasi mobil, daftar build, dan informasi proyek.
+- **Workshop** — sesuaikan mobil tanpa meninggalkan showroom.
+- **Komponen modular R34** — ganti bumper, side skirt, spoiler, spion, dan roda yang tersedia di katalog.
+- **Pengaturan material secara langsung** — ubah warna dan jenis cat, tingkat gelap kaca, warna roda, lampu depan, serta underglow sesuai dukungan setiap mobil.
+- **Kamera bebas** — putar dan perbesar tampilan mobil di Workshop. Kamera akan membingkai kategori yang dipilih dan berhenti mengikuti otomatis setelah pengguna mulai mengendalikan kamera.
+- **Mode kalibrasi** — periksa dan sesuaikan transformasi komponen, lalu salin nilai kalibrasi untuk memperbarui katalog.
+- **Penyimpanan lokal** — Zustand menyimpan konfigurasi garasi di `localStorage` peramban.
+- **Impor dan ekspor** — simpan atau pulihkan konfigurasi dalam format JSON.
+- **Ekspor tangkapan layar** — simpan gambar kanvas 3D tanpa antarmuka.
+- **Pemuatan poster terlebih dahulu** — gambar hero lokal yang ringan ditampilkan sebelum scene 3D dimuat. Scene mulai dimuat ketika pengguna berinteraksi; jika tidak ada interaksi, pemuatan dimulai otomatis setelah jeda.
+- **Kualitas render adaptif** — perangkat dengan layar kecil atau kemampuan terbatas menggunakan pengaturan render yang lebih ringan.
+- **Penanganan kegagalan aset** — jika model gagal dimuat, aplikasi dapat menggunakan geometri mobil atau komponen prosedural sebagai pengganti.
 
-## Using the site
+## Cara menggunakan
 
-1. Open the site and scroll through the showroom. The 3D scene loads on interaction; if you do not interact, it loads automatically after a short delay.
-2. Use a room's **Customise this car** link or **Open the workshop** in the navigation.
-3. Select a car and a category, then use the available controls to make changes.
-4. In **Free view**, drag to orbit and scroll to zoom. Choose **Back to workshop** to restore the controls.
-5. Use **Export** to download the current build, **Import** to restore a JSON build, or **Screenshot** to capture the 3D canvas.
+1. Buka situs dan gulir untuk menjelajahi showroom. Scene 3D dimuat setelah ada interaksi; jika tidak ada interaksi, scene akan dimuat otomatis setelah beberapa saat.
+2. Pilih **Customise this car** di salah satu ruang atau **Open the workshop** pada navigasi.
+3. Pilih mobil dan kategori, lalu gunakan kontrol yang tersedia untuk menyesuaikan tampilannya.
+4. Pilih **Free view** untuk melihat mobil secara leluasa. Seret untuk memutar kamera dan gulir untuk memperbesar atau memperkecil tampilan. Pilih **Back to workshop** untuk kembali ke panel kontrol.
+5. Gunakan **Export** untuk mengunduh konfigurasi, **Import** untuk memuat konfigurasi JSON, atau **Screenshot** untuk menyimpan gambar kanvas 3D.
 
-## Controls
+## Kontrol
 
-| Action | Control |
+| Tindakan | Kontrol |
 | --- | --- |
-| Walk through the showroom | Scroll or use the **Scroll to enter** button |
-| Open the Workshop | Navigation link or a room's **Customise this car** button |
-| Orbit around the car | Drag in the 3D view |
-| Zoom | Scroll while interacting with the 3D view |
-| Focus a component | Choose a Workshop category |
-| Take over the camera | Drag after category focus |
-| Enter / leave full-screen car view | **Free view** / **Back to workshop** |
-| Close the Workshop | **Done**, **Close**, or `Escape` |
+| Menjelajahi showroom | Gulir halaman atau pilih **Scroll to enter** |
+| Membuka Workshop | Tautan navigasi atau tombol **Customise this car** di ruang mobil |
+| Memutar tampilan mobil | Seret pada tampilan 3D |
+| Memperbesar atau memperkecil tampilan | Gulir saat berinteraksi dengan tampilan 3D |
+| Membingkai komponen tertentu | Pilih kategori di Workshop |
+| Mengambil alih kamera setelah fokus kategori | Seret pada tampilan 3D |
+| Masuk atau keluar dari tampilan penuh | **Free view** / **Back to workshop** |
+| Menutup Workshop | **Done**, **Close**, atau tombol `Escape` |
 
-## Technology
+## Teknologi
 
-- React 19 and Vite
-- Three.js with React Three Fiber and Drei
-- `@react-three/postprocessing` for high-quality visual effects
-- Zustand for garage configuration and persistence
-- Lenis for smooth scrolling
-- `maath` for camera easing
-- Tailwind CSS, Lucide React, and Leva
+- React 19 dan Vite
+- Three.js, React Three Fiber, dan Drei
+- `@react-three/postprocessing` untuk efek visual
+- Zustand untuk status dan penyimpanan konfigurasi garasi
+- Lenis untuk pengguliran halus
+- `maath` untuk interpolasi kamera
+- Tailwind CSS, Lucide React, dan Leva
 
-## Getting started
+## Memulai proyek
 
-### Requirements
+### Persyaratan
 
-- Node.js and npm (use a current Node.js LTS release)
-- A modern browser with WebGL support for the interactive 3D scene
+- Node.js dan npm (disarankan menggunakan rilis LTS Node.js terbaru)
+- Peramban modern dengan dukungan WebGL untuk scene 3D interaktif
 
-### Clone and run
+### Klona dan jalankan
 
 ```bash
-git clone https://github.com/<your-username>/<your-repository>.git
-cd <your-repository>
+git clone https://github.com/MFSA01/3d-car-showroom.git
+cd 3d-car-showroom
 npm install
 npm run dev
 ```
 
-Vite prints the local development URL in the terminal, usually <http://localhost:5173/>.
+Vite akan menampilkan alamat server pengembangan di terminal, biasanya <http://localhost:5173/>.
 
-Replace `<your-username>` and `<your-repository>` with the GitHub account and repository name where this project is hosted.
+Ganti `MFSA01` dan `3d-car-showroom` dengan nama akun GitHub dan repositori tempat proyek ini disimpan.
 
-### Available scripts
+### Perintah yang tersedia
 
 ```bash
-npm run dev      # Start the Vite development server
-npm run lint     # Run ESLint
-npm run build    # Create a production build in dist/
-npm run preview  # Preview the production build locally
+npm run dev      # Menjalankan server pengembangan Vite
+npm run lint     # Menjalankan ESLint
+npm run build    # Membuat build produksi di direktori dist/
+npm run preview  # Meninjau build produksi secara lokal
 ```
 
-To test the production build locally:
+Untuk meninjau build produksi di komputer lokal:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Vite prints the preview URL after the server starts. The preview command serves the `dist/` output; build again after changing source files.
+Vite akan menampilkan alamat server pratinjau di terminal. Perintah `preview` menyajikan hasil build dalam direktori `dist/`. Jalankan kembali `npm run build` setelah mengubah kode sumber.
 
-## Project layout
+## Struktur proyek
 
 ```text
 src/
   components/
-    canvas/       Car, part, wheel, underglow, and 3D helper components
-    showroom/     Showroom scene, room geometry, navigation, labels, Workshop UI
-    ui/           Shared customizer controls and calibration panel
-  config/         GLTF loader configuration
-  data/           Car catalog, model paths, part options, and defaults
-  showroom/      Camera plan, scroll driver, copy, persistence actions, and styles
-  store/          Zustand garage configuration store
+    canvas/       Komponen mobil, komponen modular, roda, underglow, dan utilitas 3D
+    showroom/     Scene showroom, geometri ruang, navigasi, label, dan antarmuka Workshop
+    ui/           Kontrol kustomisasi bersama dan panel kalibrasi
+  config/         Konfigurasi pemuat GLTF
+  data/           Katalog mobil, lokasi model, opsi komponen, dan nilai bawaan
+  showroom/      Rencana kamera, pengendali gulir, teks, aksi garasi, dan gaya
+  store/          Store konfigurasi garasi Zustand
 public/
-  models/         Runtime car, wheel, part, and texture assets
-  poster/         Desktop and mobile poster-first hero images
-  draco/          Local Draco decoder files for compressed GLTF assets
-scripts/          Source-model preparation and catalog-generation utilities
-assets/source/    Source models used by the preparation scripts
+  models/         Aset model mobil, roda, komponen, dan tekstur untuk runtime
+  poster/         Gambar hero poster-first untuk desktop dan perangkat seluler
+  draco/          Berkas decoder Draco lokal untuk aset GLTF terkompresi
+scripts/          Utilitas persiapan model sumber dan pembuatan katalog
+assets/source/    Model sumber untuk keperluan persiapan aset
 ```
 
-### Catalog and customization data
+### Katalog dan data kustomisasi
 
-`src/data/carCatalog.json` describes the cars, model paths, supported categories, part options, transforms, and defaults. Runtime configuration and its `localStorage` persistence are handled by `src/store/useGarageStore.js`.
+`src/data/carCatalog.json` mendeskripsikan mobil, jalur model, kategori yang didukung, opsi komponen, transformasi, dan nilai bawaan. Status konfigurasi runtime dan penyimpanannya di `localStorage` dikelola oleh `src/store/useGarageStore.js`.
 
-The R34's modular parts are loaded from local GLB files beneath `public/models/r34/`. The Porsche and Wedge are integrated models rather than the same modular kit. Large scene code is lazy-loaded so the initial page can show the poster without initializing the 3D renderer.
+Komponen modular R34 dimuat dari berkas GLB lokal di `public/models/r34/`. Porsche dan Wedge menggunakan model terintegrasi, bukan kit modular yang sama. Kode scene dimuat secara tertunda agar halaman awal dapat menampilkan poster tanpa langsung menginisialisasi renderer 3D.
 
-### Asset preparation tools
+### Utilitas persiapan aset
 
-The scripts in `scripts/` are for preparing source models and updating catalog entries; they are not needed to run the website:
+Skrip di direktori `scripts/` digunakan untuk mempersiapkan model sumber dan memperbarui entri katalog. Skrip tersebut tidak diperlukan untuk menjalankan situs.
 
-- `r34_split.py` — prepare and split the R34 into a base model and part assets.
-- `update_catalog.py` — update the R34 catalog entry from prepared metadata.
-- `porsche_prepare.py` — normalize the Porsche model and its material names.
-- `update_catalog_porsche.py` — update the Porsche catalog entry.
-- `r34_preview.html` — development-only preview and QA page for R34 assets.
+- `r34_split.py` — menyiapkan dan memisahkan model R34 menjadi bodi dasar dan aset komponen.
+- `update_catalog.py` — memperbarui entri katalog R34 dari metadata aset yang telah disiapkan.
+- `porsche_prepare.py` — menormalisasi model Porsche dan nama materialnya.
+- `update_catalog_porsche.py` — memperbarui entri katalog Porsche.
+- `r34_preview.html` — halaman pengembangan untuk meninjau dan melakukan QA aset R34.
 
-The original source models are kept under `assets/source/` for the preparation workflow and are not required by the frontend at runtime.
+Model sumber asli berada di `assets/source/` untuk alur persiapan aset dan tidak diperlukan oleh frontend saat runtime.
 
-## Data and privacy
+## Data dan privasi
 
-Night Garage has no application backend. The current car configuration is persisted in the browser using `localStorage`. Import and export files are handled locally by the browser. Some development or browser features may request external resources such as Google Fonts; the car models, posters, and Draco decoder included in this project are served from local project assets.
+Night Garage tidak memiliki backend aplikasi. Konfigurasi mobil disimpan di `localStorage` peramban. Berkas impor dan ekspor diproses secara lokal. Beberapa fitur atau proses pengembangan dapat meminta sumber daya eksternal, seperti Google Fonts; model mobil, poster, dan decoder Draco yang digunakan proyek ini disajikan dari aset lokal.
 
-## Credits and model licenses
+## Kredit dan lisensi model
 
-The source 3D models and their derivatives retain their respective licenses. These terms are separate from the license, if any, applied to the project code.
+Model 3D sumber dan turunannya tetap tunduk pada lisensi masing-masing. Lisensi aset 3D terpisah dari lisensi kode aplikasi.
 
 ### Nissan Skyline GT-R R34
 
-- Model by **Lexyc16** on Sketchfab: <https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c>
-- License: **Creative Commons Attribution 4.0 (CC BY 4.0)** — <https://creativecommons.org/licenses/by/4.0/>
-- Project changes include normalization, modular splitting, shared texture extraction, and derived part variants.
+- Model oleh **Lexyc16** di Sketchfab: <https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c>
+- Lisensi: **Creative Commons Attribution 4.0 (CC BY 4.0)** — <https://creativecommons.org/licenses/by/4.0/>
+- Perubahan untuk proyek ini mencakup normalisasi, pemisahan menjadi komponen modular, ekstraksi tekstur bersama, dan pembuatan varian komponen.
 
 ### Porsche 911 Turbo S
 
-- Model by **3D Cars Studio** on Sketchfab: <https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9>
-- License: **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)** — <https://creativecommons.org/licenses/by-nc-sa/4.0/>
-- Project changes include normalization and material-name updates for runtime customization.
-- **Non-commercial restriction:** this model and its derivatives must not be used commercially. Derivatives must be shared under the same license.
+- Model oleh **3D Cars Studio** di Sketchfab: <https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9>
+- Lisensi: **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)** — <https://creativecommons.org/licenses/by-nc-sa/4.0/>
+- Perubahan untuk proyek ini mencakup normalisasi dan pembaruan nama material agar dapat dikustomisasi saat runtime.
+- **Batasan penggunaan komersial:** model ini dan turunannya tidak boleh digunakan untuk tujuan komersial. Karya turunan wajib dibagikan dengan lisensi yang sama.
 
-Review the original model licenses before redistributing or using model assets. Attribution is also available in the application interface.
+Periksa lisensi model sumber sebelum mendistribusikan atau menggunakan asetnya. Informasi atribusi juga tersedia di dalam aplikasi.
 
-## Contributing
+## Kontribusi
 
-For changes to the car collection, update the relevant catalog data and ensure the associated local assets and attribution are valid. Before opening a pull request, run:
+Saat mengubah koleksi mobil, perbarui data katalog yang relevan dan pastikan aset terkait serta atribusinya sesuai. Sebelum mengajukan pull request, jalankan:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-## License
+## Lisensi
 
-No separate license for the application source code is specified here. The 3D models and derived assets remain subject to the individual licenses listed above. Add a repository-level code license only if you intend to grant one.
+Repositori ini belum menetapkan lisensi tersendiri untuk kode sumber aplikasi. Model 3D dan aset turunannya tetap tunduk pada lisensi masing-masing yang tercantum di atas. Tambahkan lisensi tingkat repositori hanya jika Anda memang bermaksud memberikan izin tersebut untuk kode aplikasi.
