@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>R34 QA Preview</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #08090c; overflow: hidden; }
+      body.studio {
+        background: radial-gradient(ellipse at 50% 38%, #1b2431 0%, #0c1017 62%, #080a0e 100%);
+      }
+      canvas { display: block; }
+      #hud { position: fixed; left: 12px; top: 12px; color: #9fb0c9; font: 12px ui-monospace, monospace; }
+      #hud b { color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading…</div>
+    <script type="module">
+      import * as THREE from 'three'
+      import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+      import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+      import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+
+      const params = new URLSearchParams(location.search)
+      const mode = params.get('mode') || 'full'
+      const only = params.get('part') || ''
+      const thumb = params.get('thumb') === '1'
+      const hud = document.getElementById('hud')
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true })
+      renderer.setPixelRatio(1.5)
+      renderer.setSize(innerWidth, innerHeight)
+      renderer.toneMapping = THREE.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.1
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = THREE.PCFShadowMap
+      document.body.appendChild(renderer.domElement)
+
+      const scene = new THREE.Scene()
+      scene.background = new THREE.Color('#08090c')
+      scene.fog = new THREE.Fog('#08090c', 16, 40)
+
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+      scene.environmentIntensity = 0.55
+
+      const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 100)
+      const controls = new OrbitControls(camera, renderer.domElement)
+      controls.enableDamping = true
+      controls.target.set(0, 0.6, 0)
+
+      const hemi = new THREE.HemisphereLight('#a9c7ea', '#08080a', 0.7)
+      scene.add(hemi)
+      const key = new THREE.DirectionalLight('#ffffff', 2.4)
+      key.position.set(5, 9, 4)
+      key.castShadow = true
+      key.shadow.mapSize.set(2048, 2048)
+      key.shadow.camera.left = -6
+      key.shadow.camera.right = 6
+      key.shadow.camera.top = 6
+      key.shadow.camera.bottom = -6
+      key.shadow.camera.far = 30
+      scene.add(key)
+      const rim = new THREE.DirectionalLight('#8fb8ff', 1.6)
+      rim.position.set(-6, 4, -5)
+      scene.add(rim)
+      const fill = new THREE.DirectionalLight('#ffd9a0', 0.9)
+      fill.position.set(6, 3, -6)
+      scene.add(fill)
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, 60),
+        new THREE.MeshStandardMaterial({ color: '#0b0c10', roughness: 0.72, metalness: 0.35 })
+      )
+      floor.rotation.x = -Math.PI / 2
+      floor.receiveShadow = true
+      scene.add(floor)
+      const grid = new THREE.GridHelper(20, 40, '#1c2533', '#121822')
+      grid.position.y = 0.001
+      scene.add(grid)
+
+      if (thumb) {
+        hud.style.display = 'none'
+        document.body.classList.add('studio')
+        floor.visible = false
+        grid.visible = false
+        scene.fog = null
+        scene.background = null
+        renderer.setClearColor(0x000000, 0)
+        renderer.shadowMap.enabled = false
+        // A clean studio needs a little more fill.
+        hemi.intensity = 1.25
+        rim.intensity = 2.4
+        fill.intensity = 1.6
+      }
+
+      const loader = new GLTFLoader()
+      const BASE = '/models/r34/'
+      const meta = await (await fetch(BASE + 'parts_meta.json')).json()
+      const pivots = meta.parts
+
+      const paint = new THREE.MeshPhysicalMaterial({
+        color: '#2f6bff', metalness: 0.72, roughness: 0.32,
+        clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4,
+      })
+      const carbon = new THREE.MeshStandardMaterial({ color: '#1a1a1e', metalness: 0.4, roughness: 0.42 })
+      const chrome = new THREE.MeshStandardMaterial({ color: '#8b9098', metalness: 1, roughness: 0.26 })
+      const dark = new THREE.MeshStandardMaterial({ color: '#0a0a0c', roughness: 0.6 })
+      const trimDark = new THREE.MeshStandardMaterial({ color: '#141619', metalness: 0.15, roughness: 0.58 })
+      const tire = new THREE.MeshStandardMaterial({ color: '#0c0c0e', roughness: 0.9 })
+      const rimMat = new THREE.MeshStandardMaterial({ color: '#b08d57', metalness: 0.95, roughness: 0.28 })
+      const glass = new THREE.MeshPhysicalMaterial({
+        color: '#0a1218', transparent: true, opacity: 0.62, roughness: 0.06,
+        metalness: 0.2, transmission: 0.1, clearcoat: 1,
+      })
+      const tail = new THREE.MeshStandardMaterial({ color: '#2a0006', emissive: '#ff1a2e', emissiveIntensity: 0.9 })
+      const head = new THREE.MeshStandardMaterial({ color: '#eaf6ff', emissive: '#cfe8ff', emissiveIntensity: 0.3, roughness: 0.2 })
+
+      function tuneMaterial(mat) {
+        const name = mat.name || ''
+        const next = mat.clone()
+        if (/Car_Body_Paint/i.test(name)) return paint
+        if (/Car_Glass/i.test(name)) return glass
+        if (/Tail/i.test(name)) return tail
+        if (/Headlight/i.test(name)) return head
+        if (/Tire/i.test(name)) return tire
+        if (/Rim_Metal/i.test(name)) return rimMat
+        if (/Carbon/i.test(name)) return carbon
+        if (/Trim.?Chrome/i.test(name)) return trimDark
+        if (/Chrome/i.test(name)) return chrome
+        if (/Grille|Trim/i.test(name)) return dark
+        if (/Badge/i.test(name)) return chrome
+        return next
+      }
+
+      function apply(sceneRoot) {
+        sceneRoot.traverse((o) => {
+          if (!o.isMesh) return
+          o.castShadow = true
+          o.receiveShadow = true
+          if (Array.isArray(o.material)) o.material = o.material.map(tuneMaterial)
+          else if (o.material) o.material = tuneMaterial(o.material)
+        })
+      }
+
+      async function addGlb(file, pos = [0, 0, 0], rot = [0, 0, 0], flip = false, scale = 1) {
+        const gltf = await loader.loadAsync(BASE + file + '?v=' + (params.get('v') || '3'))
+        apply(gltf.scene)
+        const group = new THREE.Group()
+        group.position.set(...pos)
+        group.rotation.set(...rot)
+        group.scale.setScalar(scale)
+        if (flip) {
+          const wrap = new THREE.Group()
+          wrap.rotation.y = Math.PI
+          wrap.add(gltf.scene)
+          group.add(wrap)
+        } else group.add(gltf.scene)
+        scene.add(group)
+        return group
+      }
+
+      const partFiles = {
+        frontBumper: 'fb_stock',
+        rearBumper: 'rb_stock',
+        sideSkirt: 'ss_stock',
+        spoiler: 'sp_stock',
+        mirrors: 'mr_stock',
+      }
+      const overrides = {
+        frontBumper: params.get('fb') || 'fb_stock',
+        rearBumper: params.get('rb') || 'rb_stock',
+        sideSkirt: params.get('ss') || 'ss_stock',
+        spoiler: params.get('sp') || 'sp_stock',
+        mirrors: params.get('mr') || 'mr_stock',
+      }
+      const wheelFile = params.get('wheel') || 'wheel_stock'
+
+      function frame(objects, dir = [1, 0.55, 1], boxOverride = null) {
+        const view = params.get('view')
+        let d3 = dir
+        if (view === 'rear') d3 = [-1, 0.5, -1]
+        if (view === 'front') d3 = [0, 0.35, 1.6]
+        if (view === 'side') d3 = [-1, 0.35, 0.15]
+        if (view === 'wheel') d3 = [-1, 0.25, 0.55]
+        if (view === 'mirror') d3 = [-0.7, 0.35, -1.0]
+        if (view === 'reartop') d3 = [-1, 0.9, -1]
+        const box = boxOverride || new THREE.Box3()
+        if (!boxOverride) {
+          for (const o of objects) box.expandByObject(o)
+        }
+        const center = box.getCenter(new THREE.Vector3())
+        const size = box.getSize(new THREE.Vector3())
+        const radius = Math.max(size.x, size.y, size.z) * 0.5
+        const pad = thumb ? 1.08 : 1
+        const base = thumb ? 2.55 : 3.4
+        const d = new THREE.Vector3(...d3).normalize().multiplyScalar(radius * (view === 'front' ? base * 0.9 : base) * pad)
+        camera.position.copy(center).add(d)
+        controls.target.copy(center)
+        controls.update()
+      }
+
+      if (mode === 'part') {
+        // Part ids use "wh_*" in the catalog; QA files are "wheel_*".
+        const file = (only || 'fb_stock').startsWith('wh_')
+          ? 'wheel_' + only.slice(3)
+          : (only || 'fb_stock')
+        const group = await addGlb(file + '.glb')
+        // Lift the part so its lowest point rests on the floor.
+        let box = new THREE.Box3().setFromObject(group)
+        group.position.y -= box.min.y
+        box = new THREE.Box3().setFromObject(group)
+        // Mirrors are a matched pair far apart; clip to and frame the left housing.
+        if (file.startsWith('mr_')) {
+          renderer.localClippingEnabled = true
+          renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.04)]
+          box = new THREE.Box3().setFromCenterAndSize(
+            new THREE.Vector3(-0.78, 0.06, -0.03),
+            new THREE.Vector3(0.38, 0.32, 0.5),
+          )
+        }
+        frame([group], undefined, box)
+      } else {
+        const objects = []
+        objects.push(await addGlb('base_body.glb'))
+        for (const [slot, file] of Object.entries(overrides)) {
+          const p = pivots[slot]
+          if (!p || file === 'sp_none') continue
+          objects.push(await addGlb(file + '.glb', p.pivot))
+        }
+        const w = meta.wheelCenters
+        for (let i = 0; i < 4; i++) {
+          const flipped = w[i][0] > 0
+          await addGlb('brake_kit.glb', w[i], [0, 0, 0], flipped)
+          objects.push(await addGlb(wheelFile + '.glb', w[i], [0, 0, 0], flipped))
+        }        frame(objects)
+      }
+
+      hud.innerHTML = mode === 'part'
+        ? `<b>${only || 'fb_stock'}</b> · part preview`
+        : '<b>R34</b> · full assembly (stock)'
+
+      function resize() {
+        camera.aspect = innerWidth / innerHeight
+        camera.updateProjectionMatrix()
+        renderer.setSize(innerWidth, innerHeight)
+      }
+      addEventListener('resize', resize)
+
+      renderer.setAnimationLoop(() => {
+        controls.update()
+        renderer.render(scene, camera)
+      })
+      window.__ready = true
+      window.__scene = scene
+      window.__camera = camera
+      window.__controls = controls
+      window.__THREE = THREE
+    </script>
+  </body>
+</html>

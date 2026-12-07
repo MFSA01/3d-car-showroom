@@ -1,0 +1,709 @@
+[
+  {
+    "id": "collect_wedge",
+    "name": "Collect 80s Wedge",
+    "manufacturer": "Collect Cars",
+    "baseModel": "/models/wedge.glb",
+    "thumbnail": null,
+    "defaultBodyColor": "#2f6bff",
+    "integratedWheels": true,
+    "wheelNodePattern": "^Wedge_Wheel_",
+    "wheelPositions": [
+      [
+        -0.815,
+        0.35,
+        1.2628
+      ],
+      [
+        0.815,
+        0.35,
+        1.2628
+      ],
+      [
+        -0.8,
+        0.365,
+        -1.4828
+      ],
+      [
+        0.8,
+        0.365,
+        -1.4828
+      ]
+    ],
+    "wheelSetup": {
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "mirrorAxis": "y"
+    },
+    "parts": {
+      "frontBumper": [
+        {
+          "id": "fb_stock",
+          "name": "Stock Bumper",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "rearBumper": [
+        {
+          "id": "rb_stock",
+          "name": "Stock Bumper",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "sideSkirt": [
+        {
+          "id": "ss_stock",
+          "name": "Stock Side Skirt",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "spoiler": [
+        {
+          "id": "sp_none",
+          "name": "Tanpa Spoiler",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "mirrors": [
+        {
+          "id": "mr_stock",
+          "name": "Stock Mirror",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "wheels": [
+        {
+          "id": "wh_stock",
+          "name": "Stock Wheels (model)",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "wh_alloy",
+          "name": "Alloy Wheel (GLB)",
+          "url": "/models/alloy-wheel.glb",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            1.05,
+            1.05,
+            1.05
+          ]
+        },
+        {
+          "id": "wh_tire",
+          "name": "Car Tire (GLB)",
+          "url": "/models/car-tire.glb",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            1.05,
+            1.05,
+            1.05
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nissan_gtr_r34",
+    "name": "Nissan Skyline GT-R R34",
+    "manufacturer": "Nissan",
+    "baseModel": "/models/r34/base_body.glb",
+    "thumbnail": "/models/r34/thumbnail.webp",
+    "defaultBodyColor": "#1e5bd6",
+    "wheelPositions": [
+      [
+        -0.709,
+        0.3236,
+        1.377
+      ],
+      [
+        0.709,
+        0.3236,
+        1.377
+      ],
+      [
+        -0.709,
+        0.3236,
+        -1.284
+      ],
+      [
+        0.709,
+        0.3236,
+        -1.284
+      ]
+    ],
+    "wheelSetup": {
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "mirrorAxis": "y"
+    },
+    "parts": {
+      "frontBumper": [
+        {
+          "id": "fb_stock",
+          "name": "Stock Bumper",
+          "url": "/models/r34/fb_stock.glb",
+          "position": [
+            0,
+            0.4009,
+            1.9752
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/fb_stock.webp"
+        },
+        {
+          "id": "fb_vertex",
+          "name": "Vertex Aero",
+          "url": "/models/r34/fb_vertex.glb",
+          "position": [
+            0,
+            0.4009,
+            1.9752
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/fb_vertex.webp"
+        },
+        {
+          "id": "fb_nismo",
+          "name": "Nismo Z-Tune",
+          "url": "/models/r34/fb_nismo.glb",
+          "position": [
+            0,
+            0.4009,
+            1.9752
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/fb_nismo.webp"
+        }
+      ],
+      "rearBumper": [
+        {
+          "id": "rb_stock",
+          "name": "Stock Rear Bumper",
+          "url": "/models/r34/rb_stock.glb",
+          "position": [
+            0,
+            0.464,
+            -1.9083
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/rb_stock.webp"
+        },
+        {
+          "id": "rb_diffuser",
+          "name": "Carbon Diffuser",
+          "url": "/models/r34/rb_diffuser.glb",
+          "position": [
+            0,
+            0.464,
+            -1.9083
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/rb_diffuser.webp"
+        }
+      ],
+      "sideSkirt": [
+        {
+          "id": "ss_stock",
+          "name": "Stock Side Skirt",
+          "url": "/models/r34/ss_stock.glb",
+          "position": [
+            0,
+            0.3635,
+            0.0232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/ss_stock.webp"
+        },
+        {
+          "id": "ss_aero",
+          "name": "Aero Side Skirt",
+          "url": "/models/r34/ss_aero.glb",
+          "position": [
+            0,
+            0.3635,
+            0.0232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/ss_aero.webp"
+        }
+      ],
+      "spoiler": [
+        {
+          "id": "sp_none",
+          "name": "Tanpa Spoiler",
+          "url": null,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": null
+        },
+        {
+          "id": "sp_stock",
+          "name": "Stock Wing",
+          "url": "/models/r34/sp_stock.glb",
+          "position": [
+            0,
+            1.0754,
+            -1.997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/sp_stock.webp"
+        },
+        {
+          "id": "sp_gt",
+          "name": "Carbon GT Wing",
+          "url": "/models/r34/sp_gt.glb",
+          "position": [
+            0,
+            1.0754,
+            -1.997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/sp_gt.webp"
+        },
+        {
+          "id": "sp_ducktail",
+          "name": "Ducktail",
+          "url": "/models/r34/sp_ducktail.glb",
+          "position": [
+            0,
+            0.985,
+            -1.99
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/sp_ducktail.webp"
+        }
+      ],
+      "mirrors": [
+        {
+          "id": "mr_stock",
+          "name": "Standard Mirror",
+          "url": "/models/r34/mr_stock.glb",
+          "position": [
+            0,
+            0.8408,
+            -0.3929
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/mr_stock.webp"
+        },
+        {
+          "id": "mr_aero",
+          "name": "F1 Carbon Mirror",
+          "url": "/models/r34/mr_aero.glb",
+          "position": [
+            0,
+            0.8408,
+            -0.3929
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/mr_aero.webp"
+        }
+      ],
+      "wheels": [
+        {
+          "id": "wh_stock",
+          "name": "Stock GT-R Wheel",
+          "url": "/models/r34/wheel_stock.glb",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/wh_stock.webp"
+        },
+        {
+          "id": "wh_te37",
+          "name": "Volk Racing TE37",
+          "url": "/models/r34/wheel_te37.glb",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/wh_te37.webp"
+        },
+        {
+          "id": "wh_bbs",
+          "name": "BBS LM",
+          "url": "/models/r34/wheel_bbs.glb",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "thumbnail": "/models/r34/thumbs/wh_bbs.webp"
+        }
+      ]
+    },
+    "brakeKit": "/models/r34/brake_kit.glb",
+    "defaults": {
+      "bodyColor": "#1e5bd6",
+      "paintType": "metallic",
+      "windowTint": 0.62,
+      "wheelColor": "#c98b4b",
+      "headlightsOn": true,
+      "underglowOn": true,
+      "underglowColor": "#00e5ff",
+      "environmentPreset": "night",
+      "equippedParts": {
+        "frontBumper": "fb_vertex",
+        "rearBumper": "rb_diffuser",
+        "sideSkirt": "ss_aero",
+        "spoiler": "sp_gt",
+        "mirrors": "mr_aero",
+        "wheels": "wh_te37"
+      }
+    },
+    "credits": {
+      "model": "Nissan Skyline R34 GT-R",
+      "author": "Lexyc16",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c",
+      "notes": "Split into a modular body/part kit; aftermarket aero, wheels and brake kit added procedurally."
+    }
+  },
+  {
+    "id": "porsche_911_turbo_s",
+    "name": "Porsche 911 Turbo S",
+    "manufacturer": "Porsche",
+    "baseModel": "/models/911/porsche_911_turbo_s.glb",
+    "thumbnail": "/models/911/thumbnail.webp",
+    "defaultBodyColor": "#c9ced6",
+    "categories": [
+      "wheels",
+      "paint",
+      "lights"
+    ],
+    "wheelPositions": [
+      [
+        -0.78,
+        0.3426,
+        1.2531
+      ],
+      [
+        0.78,
+        0.3426,
+        1.2531
+      ],
+      [
+        -0.785,
+        0.3473,
+        -1.1991
+      ],
+      [
+        0.785,
+        0.3473,
+        -1.1991
+      ]
+    ],
+    "wheelSetup": {
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "mirrorAxis": "y"
+    },
+    "parts": {},
+    "defaults": {
+      "bodyColor": "#c9ced6",
+      "paintType": "metallic",
+      "windowTint": 0.42,
+      "wheelColor": "#23262b",
+      "headlightsOn": true,
+      "underglowOn": false,
+      "underglowColor": "#00e5ff",
+      "environmentPreset": "city",
+      "equippedParts": {}
+    },
+    "credits": {
+      "model": "Porsche 911 Turbo S",
+      "author": "3D Cars Studio",
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "url": "https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9",
+      "notes": "Integrated show-car model; normalized scale/orientation and runtime paint, glass, light and rim tuning."
+    }
+  }
+]

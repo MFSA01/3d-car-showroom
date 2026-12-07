@@ -1,0 +1,34 @@
+/* ------------------------------------------------------------------ *
+ * Design tokens — mirrors the reference gallery's palette and type.
+ * ------------------------------------------------------------------ */
+:root {
+  --night: #0b0a09;
+  --stone: #171513;
+  --linen: #ece6db;
+  --ash: #9b948a;
+  --hairline: rgba(236, 230, 219, 0.14);
+  --hairline-strong: rgba(236, 230, 219, 0.32);
+  --red-dot: #c4161c;
+  --smoke: #3a3632;
+  --linen-dim: rgba(236, 230, 219, 0.55);
+  --row-lit: rgba(236, 230, 219, 0.1);
+  --veil: rgba(11, 10, 9, 0.94);
+  --serif: 'Libre Caslon Display', 'Times New Roman', serif;
+  --sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --ease-gallery: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drain: cubic-bezier(0.65, 0, 0.35, 1);
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --t-meta: 12px;
+  --t-small: 14px;
+  --t-body: 16px;
+  --d-giant: clamp(64px, 10.5vw, 176px);
+  --d-title: clamp(52px, 6.4vw, 108px);
+  color-scheme: dark;
+}
+
+/* Palette aliases used by the 3D scene (hex strings, no CSS vars). */
+:root {
+  --showroom-night: #0b0a09;
+  --showroom-stone: #171513;
+  --showroom-linen: #ece6db;
+}
