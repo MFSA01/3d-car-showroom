@@ -69,7 +69,7 @@
 - Node.js dan npm (disarankan menggunakan rilis LTS Node.js terbaru)
 - Peramban modern dengan dukungan WebGL untuk scene 3D interaktif
 
-### Klona dan jalankan
+### Clone dan jalankan
 
 ```bash
 git clone https://github.com/MFSA01/3d-car-showroom.git
@@ -79,8 +79,6 @@ npm run dev
 ```
 
 Vite akan menampilkan alamat server pengembangan di terminal, biasanya <http://localhost:5173/>.
-
-Ganti `MFSA01` dan `3d-car-showroom` dengan nama akun GitHub dan repositori tempat proyek ini disimpan.
 
 ### Perintah yang tersedia
 
