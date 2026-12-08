@@ -127,12 +127,12 @@ export default function Room({ centerZ, wallColor = '#2a2622', wallTexture, numb
     const l = level.current
     const t = Math.min(1, delta * 2.6)
 
-    m.wall.color.lerp(tmp.copy(baseWall).multiplyScalar(0.16 + l * 0.84), t)
+    m.wall.color.lerp(tmp.copy(baseWall).multiplyScalar(0.2 + l * 0.8), t)
     m.lamp.color.lerp(tmp.copy(lampOff).lerp(lampOn, l), t)
     m.plaque.opacity += (l * 0.95 - m.plaque.opacity) * t
 
-    if (lamp.current) lamp.current.intensity += (l * 34 - lamp.current.intensity) * t
-    if (wash.current) wash.current.intensity += (l * 7 - wash.current.intensity) * t
+    if (lamp.current) lamp.current.intensity += (l * 42 - lamp.current.intensity) * t
+    if (wash.current) wash.current.intensity += (l * 9 - wash.current.intensity) * t
   })
 
   const halfW = ROOM_WIDTH / 2

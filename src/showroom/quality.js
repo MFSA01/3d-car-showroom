@@ -2,8 +2,9 @@
  * Tingkat kualitas render, dihitung sekali saat modul dimuat.
  *
  * Perangkat kecil / memori rendah / core sedikit memakai jalur ringan:
- * DPR lebih rendah, bloom dimatikan (diganti vignette CSS), reflektor lantai
- * beresolusi lebih kecil, dan bayangan dimatikan.
+ * DPR lebih rendah, reflektor dijalankan dalam mode beku, dan bayangan
+ * dimatikan. Environment IBL serta bloom selalu menyala di semua perangkat
+ * — keduanya sumber utama kecerahan scene.
  */
 /**
  * Nama GPU, dibaca sekali dari context WebGL sekali pakai (langsung

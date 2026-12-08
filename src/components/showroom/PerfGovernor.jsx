@@ -14,9 +14,9 @@ import { setPerfTier, TIER_COUNT, tierRef, usePerfTier } from '../../showroom/pe
 const BAD_S = 0.06
 const GOOD_S = 0.024
 const DOWN_COOLDOWN_MS = 2200
-const UP_COOLDOWN_MS = 12000
+const UP_COOLDOWN_MS = 6000
 const INPUT_WINDOW_MS = 1600
-const GOOD_FRAMES_TO_UPGRADE = 240
+const GOOD_FRAMES_TO_UPGRADE = 120
 
 // Sinkron dengan override debug di perfTier (?tier=N): tier dipaksa →
 // governor tidak menilai frame.
@@ -40,7 +40,7 @@ export default function PerfGovernor() {
         ? 1.0
         : tier === 3
           ? 0.9
-          : 0.7
+          : 0.8
     setDpr(dpr)
     document.documentElement.dataset.perfTier = String(tier)
     return undefined

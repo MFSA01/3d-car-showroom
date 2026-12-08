@@ -12,13 +12,16 @@ import { quality } from './quality'
  * Ladder (turun = makin hemat):
  *   0  penuh (dpr mengikuti quality)
  *   1  dpr 1.0
- *   2  bloom off
- *   3  reflektor lantai off
- *   4  environment IBL off + dpr 0.7
+ *   2  reflektor lantai dibekukan (render hanya saat kamera bergerak)
+ *   3  dpr 0.9
+ *   4  bloom off + dpr 0.8
  *
- * GPU lemah memulai di tier 3: reflektor merender seluruh scene dua kali
- * per frame — di GPU terintegrasi itu biaya terbesar, jadi dimulai tanpa
- * reflektor dan naik hanya bila frame ternyata ringan.
+ * Environment IBL dan bloom TIDAK pernah dimatikan lebih dulu — keduanya
+ * menyumbang sebagian besar kecerahan scene (bloom ~50% luma menurut
+ * pengukuran), sedangkan biayanya jauh lebih kecil daripada reflektor
+ * hidup yang merender seluruh scene tiap frame. Pengorbanan diurutkan
+ * dari yang paling murah per visually-bayar: dpr dulu, lalu reflektor
+ * dibekukan, baru bloom di anak tangga terakhir.
  */
 export const TIER_COUNT = 5
 

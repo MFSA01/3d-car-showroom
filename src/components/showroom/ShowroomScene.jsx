@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   Environment,
   Lightformer,
-  MeshReflectorMaterial,
   OrbitControls,
   useGLTF,
   useProgress,
@@ -23,6 +22,7 @@ import { configureGltfLoader } from '../../config/gltf'
 import CarModel from '../canvas/CarModel'
 import Room from './Room'
 import PerfGovernor from './PerfGovernor'
+import FrozenReflectorMaterial from './FrozenReflectorMaterial'
 import { makeShadowTexture, makeWallTexture } from './textures'
 
 // Decoder Draco disiapkan di chunk 3D (bukan entry), supaya three/drei tidak
@@ -243,14 +243,16 @@ export default function ShowroomScene({ onReady }) {
       <color attach="background" args={['#0b0a09']} />
       <fog attach="fog" args={['#0b0a09', 14, 56]} />
 
-      <ambientLight intensity={0.16} />
-      <hemisphereLight args={['#5b5142', '#0a0908', 0.32]} />
+      <ambientLight intensity={0.2} />
+      <hemisphereLight args={['#6a5c49', '#0b0a08', 0.4]} />
       <SceneReady onReady={onReady} />
       <PerfGovernor />
 
-      {/* Studio environment dari lightformer: tanpa unduhan HDR. */}
-      {quality.environment && tier < 4 && (
-      <Environment resolution={quality.envRes} frames={1}>
+      {/* Studio environment dari lightformer: tanpa unduhan HDR. IBL biaya
+          per-frame-nya nyaris nol (frames={1}) sehingga tetap menyala di
+          semua tier — hanya resolusinya yang disetel saat tier terendah. */}
+      {quality.environment && (
+      <Environment resolution={tier >= 4 ? 64 : quality.envRes} frames={1}>
         <Lightformer
           form="rect"
           intensity={2.6}
@@ -289,8 +291,10 @@ export default function ShowroomScene({ onReady }) {
       {/* Satu lantai reflektif menerus untuk seluruh koridor. */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -27]} receiveShadow>
         <planeGeometry args={[20, 66]} />
-        {quality.reflector && tier < 3 ? (
-          <MeshReflectorMaterial
+        {quality.reflector ? (
+          <FrozenReflectorMaterial
+            frozen={tier >= 2}
+            refreshMs={2000}
             blur={quality.reflectorBlur}
             resolution={quality.reflectorRes}
             mixBlur={1}
@@ -359,7 +363,7 @@ export default function ShowroomScene({ onReady }) {
 
       <ShowroomCamera />
 
-      {quality.bloom && tier < 2 && (
+      {quality.bloom && tier < 4 && (
         <EffectComposer>
           <Bloom
             mipmapBlur
