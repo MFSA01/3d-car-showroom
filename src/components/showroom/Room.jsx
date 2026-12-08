@@ -52,7 +52,7 @@ function makePlaqueTexture(number, name) {
  * light coffer, dan lampu ruang. Tingkat cahaya dihitung dari jarak kamera,
  * jadi ruang menyala saat didekati dan meredup saat ditinggalkan.
  */
-export default function Room({ centerZ, wallColor = '#2a2622', wallTexture, number, name, active = true }) {
+export default function Room({ centerZ, wallColor = '#2a2622', wallTexture, number, name }) {
   const camera = useThree((s) => s.camera)
   const level = useRef(0)
   const lamp = useRef(null)
@@ -253,17 +253,19 @@ export default function Room({ centerZ, wallColor = '#2a2622', wallTexture, numb
         </mesh>
       </group>
 
-      {active && (
-        <pointLight
-          ref={lamp}
-          position={[0, ROOM_HEIGHT - 0.9, 0]}
-          color="#ffe7c6"
-          intensity={0}
-          distance={24}
-          decay={2}
-        />
-      )}
-      {active && quality.roomWash && (
+      {/* Lampu selalu terpasang: memasang/melepas pointLight mengubah jumlah
+          lampu scene dan memaksa three.js mengompilasi ulang semua shader
+          (bekuan multi-detik di GPU lemah saat melintasi ruang). Intensitas
+          dianimasikan lewat rig per frame — ruang meredup tetap bekerja. */}
+      <pointLight
+        ref={lamp}
+        position={[0, ROOM_HEIGHT - 0.9, 0]}
+        color="#ffe7c6"
+        intensity={0}
+        distance={24}
+        decay={2}
+      />
+      {quality.roomWash && (
         <pointLight
           ref={wash}
           position={[0, 2.2, -halfD + 1.6]}

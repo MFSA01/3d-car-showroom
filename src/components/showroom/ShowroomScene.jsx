@@ -5,6 +5,7 @@ import {
   Lightformer,
   MeshReflectorMaterial,
   OrbitControls,
+  useGLTF,
   useProgress,
 } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
@@ -17,9 +18,11 @@ import { scrollState } from '../../showroom/scrollState'
 import { cameraPoseAt, roomCenterZ, HERO_POSE } from '../../showroom/cameraPlan'
 import { ROOMS } from '../../showroom/showroomCopy'
 import { quality } from '../../showroom/quality'
+import { usePerfTier } from '../../showroom/perfTier'
 import { configureGltfLoader } from '../../config/gltf'
 import CarModel from '../canvas/CarModel'
 import Room from './Room'
+import PerfGovernor from './PerfGovernor'
 import { makeShadowTexture, makeWallTexture } from './textures'
 
 // Decoder Draco disiapkan di chunk 3D (bukan entry), supaya three/drei tidak
@@ -27,6 +30,10 @@ import { makeShadowTexture, makeWallTexture } from './textures'
 configureGltfLoader()
 
 const CAR_NAMES = Object.fromEntries(carCatalog.map((c) => [c.id, c.name]))
+
+// Konstanta modul: dpr dikendalikan PerfGovernor via setDpr, prop Canvas
+// tidak boleh dibuat ulang tiap render (akan menimpa setDpr governor).
+const DPR_PROPS = [1, quality.dprMax]
 
 /* Posisi kamera workshop per kategori, relatif ke tengah ruang. */
 const WORKSHOP_FOCUS = {
@@ -187,6 +194,7 @@ export default function ShowroomScene({ onReady }) {
   const selectedCarId = useGarageStore((s) => s.selectedCarId)
   const activeRoom = useShowroomStore((s) => s.activeRoom)
   const activeSection = useShowroomStore((s) => s.activeSection)
+  const tier = usePerfTier((s) => s.tier)
 
   const shadow = useMemo(() => makeShadowTexture(), [])
   const wallTexture = useMemo(() => makeWallTexture(), [])
@@ -203,18 +211,31 @@ export default function ShowroomScene({ onReady }) {
         ? ROOMS.length - 1
         : roomForCar
 
-  // Hanya mobil di ruang kamera dan tetangganya yang dipasang.
+  // Parse seluruh bodi (termasuk Porsche 18 MB) di belakang poster:
+  // fetch + parse masuk cache useGLTF, tanpa memasang mesh — GPU tidak
+  // menahan teksturnya sampai mobil benar-benar tampil di frustum.
+  useEffect(() => {
+    for (const car of carCatalog) useGLTF.preload(car.baseModel)
+  }, [])
+
+  // Mobil ruang kamera, tetangga sebelumnya, dan ruang berikutnya saja —
+  // memasang ketiganya sekaligus membuat semua tekstur/geometry residan di
+  // memori GPU bersama (Intel UHD) dan memicu thrash evict/re-upload per
+  // frame. Upload mobil berikutnya dilunasi saat pengguna masih membaca
+  // (bukan saat transisi antar ruang); parse GLB dilunasi di belakang
+  // poster lewat useGLTF.preload.
   const shouldMount = (index) => {
     if (workshopOpen) return index === roomForCar
     if (activeSection === 's-terms') return index === 1 || index === 2
     if (activeSection === 's-builds' || activeSection === 's-cta') return index === 2
-    return index === sceneRoom || (activeSection?.startsWith('s-room-') && index === sceneRoom - 1)
+    return index === sceneRoom || index === sceneRoom + 1
+      || (activeSection?.startsWith('s-room-') && index === sceneRoom - 1)
   }
 
   return (
     <Canvas
       shadows={quality.shadows}
-      dpr={[1, quality.dprMax]}
+      dpr={DPR_PROPS}
       performance={{ min: 0.5 }}
       camera={{ position: HERO_POSE.pos, fov: 44, near: 0.08, far: 90 }}
       gl={{ antialias: quality.antialias, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
@@ -225,9 +246,10 @@ export default function ShowroomScene({ onReady }) {
       <ambientLight intensity={0.16} />
       <hemisphereLight args={['#5b5142', '#0a0908', 0.32]} />
       <SceneReady onReady={onReady} />
+      <PerfGovernor />
 
       {/* Studio environment dari lightformer: tanpa unduhan HDR. */}
-      {quality.environment && (
+      {quality.environment && tier < 4 && (
       <Environment resolution={quality.envRes} frames={1}>
         <Lightformer
           form="rect"
@@ -267,7 +289,7 @@ export default function ShowroomScene({ onReady }) {
       {/* Satu lantai reflektif menerus untuk seluruh koridor. */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -27]} receiveShadow>
         <planeGeometry args={[20, 66]} />
-        {quality.reflector ? (
+        {quality.reflector && tier < 3 ? (
           <MeshReflectorMaterial
             blur={quality.reflectorBlur}
             resolution={quality.reflectorRes}
@@ -294,7 +316,6 @@ export default function ShowroomScene({ onReady }) {
           wallTexture={wallTexture}
           number={room.number}
           name={CAR_NAMES[room.carId] ?? room.origin}
-          active={index === (workshopOpen ? roomForCar : sceneRoom)}
         />
       ))}
 
@@ -338,7 +359,7 @@ export default function ShowroomScene({ onReady }) {
 
       <ShowroomCamera />
 
-      {quality.bloom && (
+      {quality.bloom && tier < 2 && (
         <EffectComposer>
           <Bloom
             mipmapBlur

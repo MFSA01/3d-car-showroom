@@ -9,8 +9,6 @@
       name="description"
       content="Night Garage — a private collection of three cars, kept in the dark and lent to the light. Walk the rooms, then open the workshop and build your own."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
       as="image"
@@ -26,12 +24,29 @@
       fetchpriority="high"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Franklin:wght@300..600&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/libre-caslon-display-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/libre-franklin-latin.woff2"
+      crossorigin
     />
     <title>Night Garage — a private collection</title>
   </head>
   <body>
+    <!-- Poster statis: tercatat sebagai FCP/LCP sebelum JavaScript apa pun dieksekusi. -->
+    <div class="sr-poster sr-poster-boot" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 900px)" srcset="/poster/hero-mobile.jpg" />
+        <img src="/poster/hero-desktop.jpg" alt="" fetchpriority="high" decoding="async" />
+      </picture>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

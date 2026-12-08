@@ -5,29 +5,49 @@ import { ROOMS } from '../../showroom/showroomCopy'
 import { getCarById } from '../../store/useGarageStore'
 import { scrollToSection } from '../../showroom/scrollApi'
 import Nav from './Nav'
-import IndexOverlay from './IndexOverlay'
-import Terms from './Terms'
-import BuildsTable from './BuildsTable'
-import TakeItWithYou from './TakeItWithYou'
-import Footer from './Footer'
 import RoomLabel from './RoomLabel'
 import Reveal from '../../showroom/Reveal'
-import WorkshopOverlay from './WorkshopOverlay'
 import useScrollDriver from '../../showroom/useScrollDriver'
 
 const ShowroomScene = lazy(() => import('./ShowroomScene'))
 
+/* Konten di bawah lipatan & overlay dipecah ke chunk tersendiri supaya
+   entry JS yang harus dieksekusi sebelum poster statis digantikan jauh
+   lebih kecil. Chunk dimuat saat idle (2 detik) sehingga tetap mulus. */
+const IndexOverlay = lazy(() => import('./IndexOverlay'))
+const Terms = lazy(() => import('./Terms'))
+const BuildsTable = lazy(() => import('./BuildsTable'))
+const TakeItWithYou = lazy(() => import('./TakeItWithYou'))
+const WorkshopOverlay = lazy(() => import('./WorkshopOverlay'))
+const Footer = lazy(() => import('./Footer'))
+
 const FIRST_ROOM_SECTION = SECTIONS.find((s) => s.kind === 'room')
 const SCENE_FALLBACK_MS = 12000
+const SECONDARY_MOUNT_MS = 2000
 
 /** Root galeri: stage 3D tetap, konten menggulir di atasnya. */
 export default function ShowroomExperience() {
   useScrollDriver()
   const toast = useShowroomStore((s) => s.toast)
+  const workshopOpen = useShowroomStore((s) => s.workshopOpen)
+  const indexOpen = useShowroomStore((s) => s.indexOpen)
   const [armed, setArmed] = useState(false)
-  const [sceneReady, setSceneReady] = useState(false)
+  const [secondaryMounted, setSecondaryMounted] = useState(false)
 
-  const handleSceneReady = useCallback(() => setSceneReady(true), [])
+  const handleSceneReady = useCallback(() => {
+    // Poster boot statis di index.html di-fade lewat class di <html>,
+    // bukan state React, supaya tidak memicu render ulang.
+    document.documentElement.classList.add('is-scene-ready')
+    const boot = document.querySelector('.sr-poster-boot')
+    if (boot) window.setTimeout(() => boot.remove(), 1100)
+  }, [])
+
+  // Konten sekunder (overlay, section bawah lipatan, footer) baru
+  // dimount setelah paint pertama tenang — tidak ikut memblok TBT awal.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSecondaryMounted(true), SECONDARY_MOUNT_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   // Poster-first: scene 3D baru dimuat setelah interaksi pertama.
   // Pengunjung pasif tetap mendapat scene setelah fallback beberapa detik.
@@ -44,14 +64,8 @@ export default function ShowroomExperience() {
   }, [armed])
 
   return (
-    <div className={`sr-root is-lit ${sceneReady ? 'is-scene-ready' : ''}`} id="top">
+    <div className="sr-root is-lit" id="top">
       <div className="sr-stage">
-        <div className="sr-poster">
-          <picture>
-            <source media="(max-width: 900px)" srcSet="/poster/hero-mobile.jpg" />
-            <img src="/poster/hero-desktop.jpg" alt="" fetchPriority="high" decoding="async" />
-          </picture>
-        </div>
         {armed && (
           <Suspense fallback={null}>
             <ShowroomScene onReady={handleSceneReady} />
@@ -63,21 +77,34 @@ export default function ShowroomExperience() {
 
       <main className="sr-main">
         {SECTIONS.map((section) => (
-          <Section key={section.id} section={section} />
+          <Section key={section.id} section={section} secondaryMounted={secondaryMounted} />
         ))}
       </main>
 
-      <Footer />
+      {secondaryMounted && (
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
+      )}
 
-      <IndexOverlay />
-      <WorkshopOverlay />
+      {(secondaryMounted || indexOpen) && (
+        <Suspense fallback={null}>
+          <IndexOverlay />
+        </Suspense>
+      )}
+
+      {(secondaryMounted || workshopOpen) && (
+        <Suspense fallback={null}>
+          <WorkshopOverlay />
+        </Suspense>
+      )}
 
       {toast && <div className={`sr-toast ${toast.tone === 'err' ? 'is-err' : ''}`}>{toast.message}</div>}
     </div>
   )
 }
 
-function Section({ section }) {
+function Section({ section, secondaryMounted }) {
   return (
     <section
       id={section.id}
@@ -89,10 +116,23 @@ function Section({ section }) {
     >
       <div className="sr-pin">
         {section.kind === 'hero' && <Hero />}
-        {section.kind === 'room' && <RoomContent index={section.room} />}
-        {section.kind === 'terms' && <Terms />}
-        {section.kind === 'builds' && <BuildsTable />}
-        {section.kind === 'cta' && <TakeItWithYou />}
+        {section.kind === 'room' &&
+          (section.room === 0 || secondaryMounted ? <RoomContent index={section.room} /> : null)}
+        {section.kind === 'terms' && secondaryMounted && (
+          <Suspense fallback={null}>
+            <Terms />
+          </Suspense>
+        )}
+        {section.kind === 'builds' && secondaryMounted && (
+          <Suspense fallback={null}>
+            <BuildsTable />
+          </Suspense>
+        )}
+        {section.kind === 'cta' && secondaryMounted && (
+          <Suspense fallback={null}>
+            <TakeItWithYou />
+          </Suspense>
+        )}
       </div>
     </section>
   )

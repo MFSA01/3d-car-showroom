@@ -118,6 +118,20 @@ html:has(.sr-root)::-webkit-scrollbar-thumb {
   opacity: 0;
 }
 
+/* Poster boot statis di index.html: tampil sebelum JS, dibiarkan React
+   mengambil alih kontrol lewat class di <html>. */
+.sr-poster-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+html.is-scene-ready .sr-poster-boot {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s var(--ease-gallery), visibility 0s 1s;
+}
+
 html.is-low-end .sr-poster::after {
   content: '';
   position: absolute;
@@ -127,7 +141,8 @@ html.is-low-end .sr-poster::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sr-poster {
+  .sr-poster,
+  html.is-scene-ready .sr-poster-boot {
     transition: none;
   }
 }

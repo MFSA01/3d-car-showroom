@@ -5,13 +5,35 @@
  * DPR lebih rendah, bloom dimatikan (diganti vignette CSS), reflektor lantai
  * beresolusi lebih kecil, dan bayangan dimatikan.
  */
+/**
+ * Nama GPU, dibaca sekali dari context WebGL sekali pakai (langsung
+ * dilepas). GPU terintegrasi/mobile memulai di tier hemat — di GPU seperti
+ * itu, reflektor + bloom + dpr tinggi membuat kunjungan pertama membeku.
+ */
+function detectGpuClass() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    if (!gl) return 'none'
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = String(
+      dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
+    ).toLowerCase()
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return name
+  } catch {
+    return 'none'
+  }
+}
+
+const WEAK_GPU = /intel.*(hd |uhd|iris)|mali|adreno|powervr|swiftshader|software/
+
 function detectQuality() {
   if (typeof window === 'undefined') {
     return {
       low: false, reduced: false, dprMax: 1.5, bloom: true, reflector: true,
       reflectorRes: 256, reflectorBlur: [128, 40], shadows: true,
       antialias: true, envRes: 128, environment: true, roomWash: true,
-      underglowContour: true,
+      underglowContour: true, startTier: 0,
     }
   }
 
@@ -20,11 +42,12 @@ function detectQuality() {
   const memory = navigator.deviceMemory ?? 8
   const cores = navigator.hardwareConcurrency ?? 8
   const low = reduced || narrow || memory <= 4 || cores <= 4
+  const weakGpu = !low && WEAK_GPU.test(detectGpuClass())
 
   return {
     low,
     reduced,
-    dprMax: low ? 1.1 : 1.5,
+    dprMax: low ? 1.1 : weakGpu ? 1.0 : 1.5,
     bloom: !low,
     reflector: !low,
     reflectorRes: 256,
@@ -35,6 +58,7 @@ function detectQuality() {
     environment: !low,
     roomWash: !low,
     underglowContour: !low,
+    startTier: low ? 0 : weakGpu ? 3 : 0,
   }
 }
 
