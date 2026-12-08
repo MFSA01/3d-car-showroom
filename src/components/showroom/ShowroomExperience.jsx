@@ -8,6 +8,7 @@ import Nav from './Nav'
 import RoomLabel from './RoomLabel'
 import Reveal from '../../showroom/Reveal'
 import useScrollDriver from '../../showroom/useScrollDriver'
+import { installDiagHud } from '../../showroom/diag'
 
 const ShowroomScene = lazy(() => import('./ShowroomScene'))
 
@@ -41,6 +42,9 @@ export default function ShowroomExperience() {
     const boot = document.querySelector('.sr-poster-boot')
     if (boot) window.setTimeout(() => boot.remove(), 1100)
   }, [])
+
+  // HUD performa opsional (?diag=1) — hanya membaca, tanpa render React.
+  useEffect(() => installDiagHud(), [])
 
   // Konten sekunder (overlay, section bawah lipatan, footer) baru
   // dimount setelah paint pertama tenang — tidak ikut memblok TBT awal.

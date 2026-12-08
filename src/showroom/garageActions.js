@@ -1,4 +1,5 @@
 import carCatalog from '../data/carCatalog.json'
+import { captureScene } from './captureApi'
 import {
   getCarById,
   resolveCarId,
@@ -114,7 +115,9 @@ export function saveScreenshot() {
   const canvas = document.querySelector('.sr-stage canvas')
   if (!canvas) return { ok: false, message: 'The 3D view is not ready yet' }
   try {
-    const url = canvas.toDataURL('image/png')
+    // Frame dirender segar oleh CaptureBridge; canvas tidak lagi menyimpan
+    // buffer antar frame (preserveDrawingBuffer: false).
+    const url = captureScene() ?? canvas.toDataURL('image/png')
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
     const car = getCarById(useGarageStore.getState().selectedCarId)
     const a = document.createElement('a')

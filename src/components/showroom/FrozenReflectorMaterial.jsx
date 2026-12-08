@@ -16,8 +16,12 @@ import {
 import { extend, useThree, useFrame } from '@react-three/fiber'
 import { BlurPass } from '@react-three/drei/materials/BlurPass.js'
 import { MeshReflectorMaterial as MeshReflectorMaterialImpl } from '@react-three/drei/materials/MeshReflectorMaterial.js'
+import { isScrollActive } from '../../showroom/scrollState'
 
 extend({ MeshReflectorMaterialImpl })
+
+/* Penanda diagnostik ?diag=1: kapan pantulan terakhir dirender ulang. */
+const DIAG = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('diag')
 
 /* Ambang "kamera dianggap diam" saat reflektor dibekukan: ~1.6 cm atau
  * ~0.3°. Di bawah itu pantulan tidak di-render ulang (biaya steady-state
@@ -229,8 +233,16 @@ export default function FrozenReflectorMaterial({
     const mesh = materialRef.current
     const parent = mesh?.parent || mesh?.__r3f?.parent?.object
     if (!parent) return
-    if (frozen && !shouldRenderFrozen(rs, camera, refreshMs)) return
+    if (frozen) {
+      // Saat pengguna menggulir, kamera bergerak tiap frame — pantulan
+      // dibiarkan beku dulu. Pass ini merender seluruh scene lagi dan
+      // selama gerakan cepat selisihnya tidak terlihat; sesudah berhenti
+      // pemeriksaan gerak di shouldRenderFrozen langsung menyegarkannya.
+      if (isScrollActive()) return
+      if (!shouldRenderFrozen(rs, camera, refreshMs)) return
+    }
     renderReflection(rs, gl, scene, parent, camera, reflectorOffset, fbo1, fbo2, blurpass, hasBlur)
+    if (DIAG && frozen) document.documentElement.dataset.reflectAt = String(Math.round(performance.now() % 1e7))
   })
 
   return (

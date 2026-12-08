@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   Environment,
@@ -19,6 +19,7 @@ import { ROOMS } from '../../showroom/showroomCopy'
 import { quality } from '../../showroom/quality'
 import { usePerfTier } from '../../showroom/perfTier'
 import { configureGltfLoader } from '../../config/gltf'
+import { setCapture } from '../../showroom/captureApi'
 import CarModel from '../canvas/CarModel'
 import Room from './Room'
 import PerfGovernor from './PerfGovernor'
@@ -161,6 +162,40 @@ function ShowroomCamera() {
   return null
 }
 
+/**
+ * Mendaftarkan capture frame untuk tombol Screenshot. Dirender segar saat
+ * diminta (composer bila bloom aktif, agar hasilnya sama dengan layar)
+ * karena canvas tidak lagi memakai preserveDrawingBuffer.
+ */
+function CaptureBridge({ composerRef }) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+
+  const capture = useCallback(() => {
+    const composer = composerRef.current
+    try {
+      if (composer) composer.render(0.016)
+      else gl.render(scene, camera)
+    } catch (err) {
+      // Composer bisa ditolak di luar loop R3F; frame polos tetap berguna.
+      document.documentElement.dataset.captureErr = String(err?.message ?? err)
+      gl.render(scene, camera)
+    }
+    const url = gl.domElement.toDataURL('image/png')
+    // Penanda diagnostik: PNG frame kosong hanya beberapa ratus byte.
+    document.documentElement.dataset.captureLen = String(url.length)
+    return url
+  }, [gl, scene, camera, composerRef])
+
+  useEffect(() => {
+    setCapture(capture)
+    return () => setCapture(null)
+  }, [capture])
+
+  return null
+}
+
 /** Memberi tahu DOM saat aset 3D selesai agar poster bisa memudar. */
 function SceneReady({ onReady }) {
   const active = useProgress((s) => s.active)
@@ -196,6 +231,7 @@ export default function ShowroomScene({ onReady }) {
   const activeSection = useShowroomStore((s) => s.activeSection)
   const tier = usePerfTier((s) => s.tier)
 
+  const composerRef = useRef(null)
   const shadow = useMemo(() => makeShadowTexture(), [])
   const wallTexture = useMemo(() => makeWallTexture(), [])
 
@@ -238,7 +274,7 @@ export default function ShowroomScene({ onReady }) {
       dpr={DPR_PROPS}
       performance={{ min: 0.5 }}
       camera={{ position: HERO_POSE.pos, fov: 44, near: 0.08, far: 90 }}
-      gl={{ antialias: quality.antialias, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: quality.antialias, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
     >
       <color attach="background" args={['#0b0a09']} />
       <fog attach="fog" args={['#0b0a09', 14, 56]} />
@@ -246,6 +282,7 @@ export default function ShowroomScene({ onReady }) {
       <ambientLight intensity={0.2} />
       <hemisphereLight args={['#6a5c49', '#0b0a08', 0.4]} />
       <SceneReady onReady={onReady} />
+      <CaptureBridge composerRef={composerRef} />
       <PerfGovernor />
 
       {/* Studio environment dari lightformer: tanpa unduhan HDR. IBL biaya
@@ -364,9 +401,11 @@ export default function ShowroomScene({ onReady }) {
       <ShowroomCamera />
 
       {quality.bloom && tier < 4 && (
-        <EffectComposer>
+        <EffectComposer ref={composerRef}>
           <Bloom
             mipmapBlur
+            levels={quality.weakGpu ? 5 : undefined}
+            resolutionScale={quality.weakGpu ? 0.75 : undefined}
             luminanceThreshold={0.82}
             luminanceSmoothing={0.32}
             intensity={0.85}

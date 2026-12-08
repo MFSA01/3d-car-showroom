@@ -8,6 +8,18 @@ export const scrollState = {
   y: 0,
   vh: typeof window !== 'undefined' ? window.innerHeight : 900,
   max: 1,
+  // true selama posisi scroll berubah (termasuk ekor animasi Lenis) dan
+  // 180 ms sesudahnya. Dibaca kode imperatif (reflektor, governor) untuk
+  // menunda pekerjaan berat saat pengguna sedang menggulir.
+  scrolling: false,
+  lastMoveAt: -Infinity,
+}
+
+/** Jendela "masih menggulir" sesudah gerakan terakhir. */
+export const SCROLL_IDLE_MS = 180
+
+export function isScrollActive(now = performance.now()) {
+  return now - scrollState.lastMoveAt < SCROLL_IDLE_MS
 }
 
 /** Metrik layout per section, dibaca sekali lalu dipakai ulang tiap frame. */
@@ -28,7 +40,12 @@ export function measureSections() {
 }
 
 export function readScroll() {
-  scrollState.y = window.scrollY || window.pageYOffset || 0
-  scrollState.progress = Math.min(1, Math.max(0, scrollState.y / scrollState.max))
+  const now = performance.now()
+  const y = window.scrollY || window.pageYOffset || 0
+  // Perubahan posisi (termasuk ekor animasi Lenis) menandai aktivitas gulir.
+  if (y !== scrollState.y) scrollState.lastMoveAt = now
+  scrollState.scrolling = now - scrollState.lastMoveAt < SCROLL_IDLE_MS
+  scrollState.y = y
+  scrollState.progress = Math.min(1, Math.max(0, y / scrollState.max))
   return scrollState
 }

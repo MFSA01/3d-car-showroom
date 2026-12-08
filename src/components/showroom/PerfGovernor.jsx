@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { setPerfTier, TIER_COUNT, tierRef, usePerfTier } from '../../showroom/perfTier'
+import { isScrollActive } from '../../showroom/scrollState'
 
 /**
  * Pengukur beban render. Frame hanya dinilai saat pengguna sedang memberi
@@ -43,6 +44,7 @@ export default function PerfGovernor() {
           : 0.8
     setDpr(dpr)
     document.documentElement.dataset.perfTier = String(tier)
+    document.documentElement.dataset.perfDpr = String(dpr)
     return undefined
   }, [tier, setDpr])
 
@@ -51,6 +53,9 @@ export default function PerfGovernor() {
   const badStreak = useRef(0)
   const goodStreak = useRef(0)
   const lastInput = useRef(0)
+  // Tier yang menunggu scroll berhenti: mengganti tier di tengah gestur
+  // berarti resize canvas / pasang-lepas composer — stutter yang terasa.
+  const pendingTier = useRef(null)
 
   useEffect(() => {
     const mark = () => {
@@ -65,7 +70,17 @@ export default function PerfGovernor() {
   }, [])
 
   useFrame((_, delta) => {
-    if (forcedTier !== null || performance.now() - lastInput.current > INPUT_WINDOW_MS) return
+    const now = performance.now()
+
+    // Terapkan tier yang tertunda begitu gulir berhenti.
+    if (pendingTier.current !== null && !isScrollActive(now)) {
+      lastChange.current = now
+      setPerfTier(pendingTier.current)
+      pendingTier.current = null
+      return
+    }
+
+    if (forcedTier !== null || now - lastInput.current > INPUT_WINDOW_MS) return
     ema.current = ema.current * 0.8 + Math.min(delta, 0.5) * 0.2
     if (delta > 0.11) {
       badStreak.current += 1
@@ -74,20 +89,27 @@ export default function PerfGovernor() {
       badStreak.current = 0
       goodStreak.current += 1
     }
-    const sinceChange = performance.now() - lastChange.current
+    const sinceChange = now - lastChange.current
     if (ema.current > BAD_S && tier < TIER_COUNT - 1 && sinceChange > DOWN_COOLDOWN_MS) {
-      lastChange.current = performance.now()
-      setPerfTier(tierRef.current + (badStreak.current >= 4 ? 2 : 1))
+      const next = tierRef.current + (badStreak.current >= 4 ? 2 : 1)
       badStreak.current = 0
+      if (isScrollActive(now)) pendingTier.current = next
+      else {
+        lastChange.current = now
+        setPerfTier(next)
+      }
     } else if (
       ema.current < GOOD_S &&
       tier > 0 &&
       goodStreak.current > GOOD_FRAMES_TO_UPGRADE &&
       sinceChange > UP_COOLDOWN_MS
     ) {
-      lastChange.current = performance.now()
-      setPerfTier(tierRef.current - 1)
       goodStreak.current = 0
+      if (isScrollActive(now)) pendingTier.current = tierRef.current - 1
+      else {
+        lastChange.current = now
+        setPerfTier(tierRef.current - 1)
+      }
     }
   })
 

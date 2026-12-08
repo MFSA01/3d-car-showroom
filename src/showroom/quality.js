@@ -31,10 +31,10 @@ const WEAK_GPU = /intel.*(hd |uhd|iris)|mali|adreno|powervr|swiftshader|software
 function detectQuality() {
   if (typeof window === 'undefined') {
     return {
-      low: false, reduced: false, dprMax: 1.5, bloom: true, reflector: true,
-      reflectorRes: 256, reflectorBlur: [128, 40], shadows: true,
-      antialias: true, envRes: 128, environment: true, roomWash: true,
-      underglowContour: true, startTier: 0,
+      low: false, reduced: false, weakGpu: false, dprMax: 1.5, bloom: true,
+      reflector: true, reflectorRes: 256, reflectorBlur: [128, 40],
+      shadows: true, antialias: true, envRes: 128, environment: true,
+      roomWash: true, underglowContour: true, startTier: 0,
     }
   }
 
@@ -48,16 +48,21 @@ function detectQuality() {
   return {
     low,
     reduced,
+    weakGpu,
     dprMax: low ? 1.1 : weakGpu ? 1.0 : 1.5,
     bloom: !low,
     reflector: !low,
     reflectorRes: 256,
     reflectorBlur: [128, 40],
     shadows: !low,
-    antialias: !low,
+    // MSAA 4x pada GPU terintegrasi = resolve penuh tiap frame. Di dpr 0.9
+    // tepi tanpa MSAA masih wajar; ini penghematan fill-rate terbesar.
+    antialias: !low && !weakGpu,
     envRes: low ? 64 : 128,
     environment: !low,
-    roomWash: !low,
+    // Lampu wash per ruang hanya dekoratif; mematikannya di GPU lemah
+    // memangkas loop light di shader dari 6 menjadi 3 point light.
+    roomWash: !low && !weakGpu,
     underglowContour: !low,
     startTier: low ? 0 : weakGpu ? 3 : 0,
   }

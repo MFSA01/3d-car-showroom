@@ -72,13 +72,19 @@ export default function useScrollDriver() {
     let lastSection = null
     let lastRoom = null
     let lastPin = null
+    let lastWritten = -1
     let frame = 0
 
     const sections = SECTIONS.map((s) => ({ ...s, el: document.getElementById(s.id) }))
 
     const update = () => {
       const { progress, y } = readScroll()
-      document.documentElement.style.setProperty('--sr-progress', progress.toFixed(4))
+      // Tulis CSS var hanya saat berubah: invalidasi style tiap frame itu
+      // biaya nyata pada DOM besar.
+      if (Math.abs(progress - lastWritten) > 0.0004) {
+        lastWritten = progress
+        document.documentElement.style.setProperty('--sr-progress', progress.toFixed(4))
+      }
 
       const probe = y + scrollState.vh * 0.42
       let active = null
