@@ -131,8 +131,14 @@ export default function Room({ centerZ, wallColor = '#2a2622', wallTexture, numb
     m.lamp.color.lerp(tmp.copy(lampOff).lerp(lampOn, l), t)
     m.plaque.opacity += (l * 0.95 - m.plaque.opacity) * t
 
-    if (lamp.current) lamp.current.intensity += (l * 42 - lamp.current.intensity) * t
-    if (wash.current) wash.current.intensity += (l * 9 - wash.current.intensity) * t
+    // Napas lampu: osilasi ±2% yang sangat lambat. Fixture nyata tidak
+    // pernah benar-benar rata; tanpa ini ruangan terasa seperti foto diam.
+    const breath = quality.props
+      ? 1 + Math.sin(performance.now() * 0.0009 + centerZ * 0.6) * 0.02
+      : 1
+
+    if (lamp.current) lamp.current.intensity += (l * 42 * breath - lamp.current.intensity) * t
+    if (wash.current) wash.current.intensity += (l * 9 * breath - wash.current.intensity) * t
   })
 
   const halfW = ROOM_WIDTH / 2

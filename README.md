@@ -19,6 +19,7 @@
 ## Fitur
 
 - **Showroom tiga ruang** — jelajahi garasi yang saling terhubung dengan menggulir halaman. Setiap ruang menampilkan label, spesifikasi mobil, daftar build, dan informasi proyek.
+- **Ornamen tiap ruang** — stanchion dan tali beludru, sorot dinding, properti sesuai karakter ruang (garasi, museum, galeri retro), serta debu halus. Ornamen memakai geometri instanced agar tetap ringan dan mengikuti tingkat kualitas render.
 - **Workshop** — sesuaikan mobil tanpa meninggalkan showroom.
 - **Komponen modular R34** — ganti bumper, side skirt, spoiler, spion, dan roda yang tersedia di katalog.
 - **Pengaturan material secara langsung** — ubah warna dan jenis cat, tingkat gelap kaca, warna roda, lampu depan, serta underglow sesuai dukungan setiap mobil.

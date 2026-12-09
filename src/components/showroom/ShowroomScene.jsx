@@ -22,6 +22,7 @@ import { configureGltfLoader } from '../../config/gltf'
 import { setCapture } from '../../showroom/captureApi'
 import CarModel from '../canvas/CarModel'
 import Room from './Room'
+import Ornaments from './Ornaments'
 import PerfGovernor from './PerfGovernor'
 import FrozenReflectorMaterial from './FrozenReflectorMaterial'
 import { makeShadowTexture, makeWallTexture } from './textures'
@@ -359,6 +360,10 @@ export default function ShowroomScene({ onReady }) {
           name={CAR_NAMES[room.carId] ?? room.origin}
         />
       ))}
+
+      {/* Ornamen statis per ruang. Dimatikan total di tier terakhir agar
+          jalur paling hemat tetap persis seperti sebelumnya. */}
+      {quality.props && tier < 4 && <Ornaments tier={tier} />}
 
       {ROOMS.map((room, index) => {
         const car = getCarById(room.carId)

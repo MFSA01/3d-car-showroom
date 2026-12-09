@@ -35,6 +35,7 @@ function detectQuality() {
       reflector: true, reflectorRes: 256, reflectorBlur: [128, 40],
       shadows: true, antialias: true, envRes: 128, environment: true,
       roomWash: true, underglowContour: true, startTier: 0,
+      props: true, propsAtmosphere: false,
     }
   }
 
@@ -44,6 +45,10 @@ function detectQuality() {
   const cores = navigator.hardwareConcurrency ?? 8
   const low = reduced || narrow || memory <= 4 || cores <= 4
   const weakGpu = !low && WEAK_GPU.test(detectGpuClass())
+
+  // Debug/ukur ornamen: ?props=0 mematikan semua, ?props=lite hanya
+  // properti struktural (tanpa debu).
+  const propsMode = new URLSearchParams(window.location.search).get('props')
 
   return {
     low,
@@ -65,12 +70,18 @@ function detectQuality() {
     roomWash: !low && !weakGpu,
     underglowContour: !low,
     startTier: low ? 0 : weakGpu ? 3 : 0,
+    // Ornamen statis (properti, stanchion, sorot) murah: tetap tampil
+    // sampai tier 3. Atmosfer (debu) hanya di GPU kuat.
+    props: !low && propsMode !== '0',
+    propsAtmosphere: !low && propsMode !== '0' && propsMode !== 'lite',
   }
 }
 
 export const quality = detectQuality()
 
-// Penanda untuk CSS (vignette pengganti bloom di perangkat ringan).
+// Penanda untuk CSS: vignette pengganti bloom di perangkat ringan, dan
+// grain film yang hanya dipasang bila fill-rate tidak kritis.
 if (typeof document !== 'undefined') {
   document.documentElement.classList.toggle('is-low-end', quality.low)
+  document.documentElement.classList.toggle('is-weak-gpu', quality.weakGpu)
 }
