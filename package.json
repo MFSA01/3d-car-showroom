@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "optimize:models": "node tools/optimize-models.mjs",
     "optimize:porsche": "node tools/optimize-porsche.mjs"
   },
   "dependencies": {

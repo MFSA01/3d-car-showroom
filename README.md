@@ -84,10 +84,11 @@ Vite akan menampilkan alamat server pengembangan di terminal, biasanya <http://l
 ### Perintah yang tersedia
 
 ```bash
-npm run dev      # Menjalankan server pengembangan Vite
-npm run lint     # Menjalankan ESLint
-npm run build    # Membuat build produksi di direktori dist/
-npm run preview  # Meninjau build produksi secara lokal
+npm run dev              # Menjalankan server pengembangan Vite
+npm run lint             # Menjalankan ESLint
+npm run build            # Membuat build produksi di direktori dist/
+npm run preview          # Meninjau build produksi secara lokal
+npm run optimize:models  # Mengoptimalkan GLB runtime (cukup saat aset berubah)
 ```
 
 Untuk meninjau build produksi di komputer lokal:
@@ -116,6 +117,7 @@ public/
   poster/         Gambar hero poster-first untuk desktop dan perangkat seluler
   draco/          Berkas decoder Draco lokal untuk aset GLTF terkompresi
 scripts/          Utilitas persiapan model sumber dan pembuatan katalog
+tools/            Utilitas optimasi GLB runtime (prune, gabung, Draco)
 assets/source/    Model sumber untuk keperluan persiapan aset
 ```
 
@@ -135,6 +137,8 @@ Skrip di direktori `scripts/` digunakan untuk mempersiapkan model sumber dan mem
 - `update_catalog_porsche.py` — memperbarui entri katalog Porsche.
 - `r34_preview.html` — halaman pengembangan untuk meninjau dan melakukan QA aset R34.
 
+Direktori `tools/` berisi pipeline optimasi GLB runtime. Jalankan `npm run optimize:models` setiap kali aset di `public/models/` diganti dengan versi sumber baru. Pipeline menggabungkan primitif Porsche per material, memangkas data yang tidak terpakai, mengompresi geometri dengan Draco, dan mempertahankan tekstur bersama sebagai berkas eksternal. Berkas yang sudah memakai Draco dilewati agar tidak terkompresi dua kali; gunakan `-- --force` hanya bila memang ingin mengompres ulang.
+
 Model sumber asli berada di `assets/source/` untuk alur persiapan aset dan tidak diperlukan oleh frontend saat runtime.
 
 ## Data dan privasi
@@ -149,13 +153,13 @@ Model 3D sumber dan turunannya tetap tunduk pada lisensi masing-masing. Lisensi 
 
 - Model oleh **Lexyc16** di Sketchfab: <https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c>
 - Lisensi: **Creative Commons Attribution 4.0 (CC BY 4.0)** — <https://creativecommons.org/licenses/by/4.0/>
-- Perubahan untuk proyek ini mencakup normalisasi, pemisahan menjadi komponen modular, ekstraksi tekstur bersama, dan pembuatan varian komponen.
+- Perubahan untuk proyek ini mencakup normalisasi, pemisahan menjadi komponen modular, ekstraksi tekstur bersama, pembuatan varian komponen, serta kompresi geometri dengan Draco.
 
 ### Porsche 911 Turbo S
 
 - Model oleh **3D Cars Studio** di Sketchfab: <https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9>
 - Lisensi: **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)** — <https://creativecommons.org/licenses/by-nc-sa/4.0/>
-- Perubahan untuk proyek ini mencakup normalisasi dan pembaruan nama material agar dapat dikustomisasi saat runtime.
+- Perubahan untuk proyek ini mencakup normalisasi, pembaruan nama material agar dapat dikustomisasi saat runtime, penggabungan primitif per material untuk mengurangi draw call, dan kompresi geometri dengan Draco.
 - **Batasan penggunaan komersial:** model ini dan turunannya tidak boleh digunakan untuk tujuan komersial. Karya turunan wajib dibagikan dengan lisensi yang sama.
 
 Periksa lisensi model sumber sebelum mendistribusikan atau menggunakan asetnya. Informasi atribusi juga tersedia di dalam aplikasi.
