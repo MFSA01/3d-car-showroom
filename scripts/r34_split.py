@@ -963,7 +963,7 @@ def main():
     add.box("carbon", (0, top - 0.015, trailing + 0.035), (1.33, 0.06, 0.055), rot=(0.12, 0, 0))
     for side in (-1, 1):
         add.box(
-            "carbon",
+            "carbon",f
             (side * 0.72, top - 0.02, trailing + 0.14),
             (0.03, 0.22, 0.30),
             rot=(0.08, 0, 0),
