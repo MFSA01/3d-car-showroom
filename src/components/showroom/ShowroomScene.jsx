@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   Environment,
   Lightformer,
   OrbitControls,
   useGLTF,
-  useProgress,
 } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import { Vector3 } from 'three'
@@ -24,6 +23,7 @@ import CarModel from '../canvas/CarModel'
 import Room from './Room'
 import Ornaments from './Ornaments'
 import PerfGovernor from './PerfGovernor'
+import FrameGovernor from './FrameGovernor'
 import FrozenReflectorMaterial from './FrozenReflectorMaterial'
 import { makeShadowTexture, makeWallTexture } from './textures'
 
@@ -197,32 +197,36 @@ function CaptureBridge({ composerRef }) {
   return null
 }
 
-/** Memberi tahu DOM saat aset 3D selesai agar poster bisa memudar. */
-function SceneReady({ onReady }) {
-  const active = useProgress((s) => s.active)
-  const progress = useProgress((s) => s.progress)
-  const fired = useRef(false)
+/** Menunggu bodi mobil yang benar-benar tampil, bukan progres semua model. */
+function ReadyProbe({ url, onReady }) {
+  const { scene } = useGLTF(url)
+  useEffect(() => {
+    if (scene) onReady()
+  }, [scene, onReady])
+  return null
+}
 
-  const finish = () => {
+/** Memberi tahu DOM saat mobil aktif siap agar poster bisa memudar. */
+function SceneReady({ carUrl, onReady }) {
+  const fired = useRef(false)
+  const finish = useCallback(() => {
     if (fired.current) return
     fired.current = true
     onReady?.()
-  }
-
-  useFrame(() => {
-    if (!active && progress >= 100) finish()
-  })
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (fired.current) return
-      fired.current = true
-      onReady?.()
-    }, 8000)
-    return () => window.clearTimeout(timer)
   }, [onReady])
 
-  return null
+  useEffect(() => {
+    const timer = window.setTimeout(finish, 8000)
+    return () => window.clearTimeout(timer)
+  }, [finish])
+
+  if (!carUrl) return null
+
+  return (
+    <Suspense fallback={null}>
+      <ReadyProbe url={carUrl} onReady={finish} />
+    </Suspense>
+  )
 }
 
 export default function ShowroomScene({ onReady }) {
@@ -233,8 +237,14 @@ export default function ShowroomScene({ onReady }) {
   const tier = usePerfTier((s) => s.tier)
 
   const composerRef = useRef(null)
+  const [warm, setWarm] = useState(false)
   const shadow = useMemo(() => makeShadowTexture(), [])
   const wallTexture = useMemo(() => makeWallTexture(), [])
+
+  const handleSceneReady = useCallback(() => {
+    setWarm(true)
+    onReady?.()
+  }, [onReady])
 
   const roomForCar = Math.max(0, ROOMS.findIndex((r) => r.carId === selectedCarId))
 
@@ -246,27 +256,40 @@ export default function ShowroomScene({ onReady }) {
       ? 1
       : ['s-builds', 's-cta'].includes(activeSection)
         ? ROOMS.length - 1
-        : roomForCar
+        : 0
 
-  // Parse seluruh bodi (termasuk Porsche 18 MB) di belakang poster:
-  // fetch + parse masuk cache useGLTF, tanpa memasang mesh — GPU tidak
-  // menahan teksturnya sampai mobil benar-benar tampil di frustum.
+  // Mobil yang terlihat dimuat lebih dulu; mobil ruang berikutnya menyusul
+  // setelah poster memudar dan thread sedang idle. Jangan pernah mempreload
+  // ketiga bodi sekaligus — Porsche sendiri 7 MB dan parse-nya memblok scroll
+  // pertama di GPU terintegrasi.
+  const sceneCar = getCarById(ROOMS[sceneRoom]?.carId)
+  const nextCar = getCarById(ROOMS[sceneRoom + 1]?.carId)
+
   useEffect(() => {
-    for (const car of carCatalog) useGLTF.preload(car.baseModel)
-  }, [])
+    if (sceneCar?.baseModel) useGLTF.preload(sceneCar.baseModel)
+  }, [sceneCar?.baseModel])
 
-  // Mobil ruang kamera, tetangga sebelumnya, dan ruang berikutnya saja —
-  // memasang ketiganya sekaligus membuat semua tekstur/geometry residan di
-  // memori GPU bersama (Intel UHD) dan memicu thrash evict/re-upload per
-  // frame. Upload mobil berikutnya dilunasi saat pengguna masih membaca
-  // (bukan saat transisi antar ruang); parse GLB dilunasi di belakang
-  // poster lewat useGLTF.preload.
+  useEffect(() => {
+    if (!warm || !nextCar?.baseModel) return undefined
+    const idle = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback
+      : (cb) => window.setTimeout(cb, 300)
+    const id = idle(() => useGLTF.preload(nextCar.baseModel), { timeout: 2500 })
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id)
+      else window.clearTimeout(id)
+    }
+  }, [warm, nextCar?.baseModel])
+
+  // Hanya mobil ruang kamera + ruang berikutnya. Mobil ruang sebelumnya tidak
+  // pernah masuk frame karena kamera galeri selalu bergerak maju; melepasnya
+  // memangkas puncak 3 mobil (Porsche + Wedge + R34) menjadi 2.
   const shouldMount = (index) => {
     if (workshopOpen) return index === roomForCar
+    if (activeSection === 's-hero') return index === sceneRoom
     if (activeSection === 's-terms') return index === 1 || index === 2
     if (activeSection === 's-builds' || activeSection === 's-cta') return index === 2
     return index === sceneRoom || index === sceneRoom + 1
-      || (activeSection?.startsWith('s-room-') && index === sceneRoom - 1)
   }
 
   return (
@@ -282,9 +305,10 @@ export default function ShowroomScene({ onReady }) {
 
       <ambientLight intensity={0.2} />
       <hemisphereLight args={['#6a5c49', '#0b0a08', 0.4]} />
-      <SceneReady onReady={onReady} />
+      <SceneReady carUrl={sceneCar?.baseModel} onReady={handleSceneReady} />
       <CaptureBridge composerRef={composerRef} />
       <PerfGovernor />
+      <FrameGovernor />
 
       {/* Studio environment dari lightformer: tanpa unduhan HDR. IBL biaya
           per-frame-nya nyaris nol (frames={1}) sehingga tetap menyala di
@@ -409,8 +433,8 @@ export default function ShowroomScene({ onReady }) {
         <EffectComposer ref={composerRef}>
           <Bloom
             mipmapBlur
-            levels={quality.weakGpu ? 5 : undefined}
-            resolutionScale={quality.weakGpu ? 0.75 : undefined}
+            levels={quality.weakGpu ? 4 : undefined}
+            resolutionScale={quality.weakGpu ? 0.5 : undefined}
             luminanceThreshold={0.82}
             luminanceSmoothing={0.32}
             intensity={0.85}

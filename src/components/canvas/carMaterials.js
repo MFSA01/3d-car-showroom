@@ -99,28 +99,26 @@ function applyChrome(material) {
   material.needsUpdate = true
 }
 
-function tuneMaterial(source, meshName, opts, mode) {
-  const name = `${source.name || ''} ${meshName || ''}`
-  // Clone dulu supaya material yang di-share antar mesh tidak saling timpa.
-  const material = source.clone()
+function tuneMaterial(material, meshName, opts, mode) {
+  const name = `${material.name || ''} ${meshName || ''}`
 
   if (mode === 'wheel') {
     // File velg/ban berdiri sendiri: semua permukaan = velg, kecuali karet.
     if (TIRE_RX.test(name)) applyTire(material)
     else applyRim(material, opts)
-    return material
+    return
   }
 
   if (mode === 'headlight') {
     if (GLASS_RX.test(name)) applyGlass(material, opts)
     else if (/(glow|bulb|drl|light|led|emissive)/i.test(name)) applyHeadlight(material, opts)
     else applyPaint(material, { bodyColor: '#0c0c0e', paintType: 'matte' })
-    return material
+    return
   }
 
   if (mode === 'brake') {
     // Brake kit sudah punya material sendiri (disc metal + caliper gelap).
-    return material
+    return
   }
 
   if (TAIL_RX.test(name)) applyTaillight(material)
@@ -133,8 +131,6 @@ function tuneMaterial(source, meshName, opts, mode) {
   else if (/trim.?(white|chrome)/i.test(name)) applyTrim(material)
   else if (/chrome/i.test(name)) applyChrome(material)
   else if (PAINT_RX.test(name)) applyPaint(material, opts)
-
-  return material
 }
 
 /**
@@ -144,6 +140,24 @@ function tuneMaterial(source, meshName, opts, mode) {
  */
 export function applyCarMaterials(root, opts = {}, mode = 'body') {
   if (!root) return
+
+  // Satu clone per material sumber, bukan per mesh. Porsche punya 78 mesh
+  // tetapi hanya 38 material; tanpa cache ini setiap mesh memicu clone dan
+  // kompilasi shader sendiri.
+  const clones = new Map()
+
+  const tuneOne = (source, meshName) => {
+    if (!source) return source
+    let material = clones.get(source)
+    if (!material) {
+      material = source.userData?.__carClone ? source : source.clone()
+      material.userData = { ...(material.userData || {}), __carClone: true }
+      clones.set(source, material)
+      tuneMaterial(material, meshName, opts, mode)
+    }
+    return material
+  }
+
   root.traverse((object) => {
     if (!object.isMesh) return
     const mats = Array.isArray(object.material) ? object.material : [object.material]
@@ -155,9 +169,9 @@ export function applyCarMaterials(root, opts = {}, mode = 'body') {
     object.receiveShadow = true
 
     if (Array.isArray(object.material)) {
-      object.material = object.material.map((m) => tuneMaterial(m, object.name, opts, mode))
+      object.material = object.material.map((m) => tuneOne(m, object.name))
     } else if (object.material) {
-      object.material = tuneMaterial(object.material, object.name, opts, mode)
+      object.material = tuneOne(object.material, object.name)
     }
   })
 }

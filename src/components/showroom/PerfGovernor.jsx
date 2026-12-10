@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { setPerfTier, TIER_COUNT, tierRef, usePerfTier } from '../../showroom/perfTier'
+import { quality } from '../../showroom/quality'
 import { isScrollActive } from '../../showroom/scrollState'
 
 /**
@@ -36,12 +37,12 @@ export default function PerfGovernor() {
   useEffect(() => {
     if (typeof setDpr !== 'function') return undefined
     const dpr = tier === 0
-      ? Math.min(window.devicePixelRatio, 1.5)
+      ? Math.min(window.devicePixelRatio, quality.dprMax)
       : tier === 1 || tier === 2
         ? 1.0
         : tier === 3
-          ? 0.9
-          : 0.8
+          ? 0.8
+          : 0.75
     setDpr(dpr)
     document.documentElement.dataset.perfTier = String(tier)
     document.documentElement.dataset.perfDpr = String(dpr)

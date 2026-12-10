@@ -24,6 +24,7 @@ const Footer = lazy(() => import('./Footer'))
 
 const FIRST_ROOM_SECTION = SECTIONS.find((s) => s.kind === 'room')
 const SCENE_FALLBACK_MS = 12000
+const SCENE_WARMUP_MS = 2500
 const SECONDARY_MOUNT_MS = 2000
 
 /** Root galeri: stage 3D tetap, konten menggulir di atasnya. */
@@ -53,17 +54,31 @@ export default function ShowroomExperience() {
     return () => window.clearTimeout(timer)
   }, [])
 
-  // Poster-first: scene 3D baru dimuat setelah interaksi pertama.
-  // Pengunjung pasif tetap mendapat scene setelah fallback beberapa detik.
+  // Poster-first: interaksi langsung tetap memuat scene segera, tetapi
+  // pengunjung yang membaca hero juga mendapat warm-up singkat saat idle.
+  // Ini mencegah inisialisasi renderer + parse model bertabrakan dengan
+  // scroll pertama.
   useEffect(() => {
     if (armed) return undefined
+    let idleId = 0
     const arm = () => setArmed(true)
     const events = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown']
     events.forEach((event) => window.addEventListener(event, arm, { passive: true }))
-    const timer = window.setTimeout(arm, SCENE_FALLBACK_MS)
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(arm, { timeout: 1200 })
+      } else {
+        arm()
+      }
+    }, SCENE_WARMUP_MS)
+    const fallback = window.setTimeout(arm, SCENE_FALLBACK_MS)
     return () => {
       events.forEach((event) => window.removeEventListener(event, arm))
       window.clearTimeout(timer)
+      window.clearTimeout(fallback)
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
     }
   }, [armed])
 

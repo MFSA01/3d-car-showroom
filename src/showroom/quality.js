@@ -57,8 +57,10 @@ function detectQuality() {
     dprMax: low ? 1.1 : weakGpu ? 1.0 : 1.5,
     bloom: !low,
     reflector: !low,
-    reflectorRes: 256,
-    reflectorBlur: [128, 40],
+    // Reflektor dibekukan saat scroll; resolusi lebih kecil hanya mengurangi
+    // biaya sampling lantai dan memori render target di GPU terintegrasi.
+    reflectorRes: low || weakGpu ? 128 : 256,
+    reflectorBlur: low || weakGpu ? [64, 24] : [128, 40],
     shadows: !low,
     // MSAA 4x pada GPU terintegrasi = resolve penuh tiap frame. Di dpr 0.9
     // tepi tanpa MSAA masih wajar; ini penghematan fill-rate terbesar.
@@ -68,7 +70,9 @@ function detectQuality() {
     // Lampu wash per ruang hanya dekoratif; mematikannya di GPU lemah
     // memangkas loop light di shader dari 6 menjadi 3 point light.
     roomWash: !low && !weakGpu,
-    underglowContour: !low,
+    // Siluet underglow butuh render-to-texture + readback + loop piksel.
+    // GPU terintegrasi memakai glow radial murah; bentuknya tetap meyakinkan.
+    underglowContour: !low && !weakGpu,
     startTier: low ? 0 : weakGpu ? 3 : 0,
     // Ornamen statis (properti, stanchion, sorot) murah: tetap tampil
     // sampai tier 3. Atmosfer (debu) hanya di GPU kuat.

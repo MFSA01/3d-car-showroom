@@ -321,6 +321,7 @@ export default function Underglow({
     let timer
     let tries = 0
     let lastCount = -1
+    let lastBuilt = -1
     let stable = 0
 
     const step = () => {
@@ -334,21 +335,26 @@ export default function Underglow({
       if (count !== lastCount) {
         lastCount = count
         stable = 0
-        if (count > 0) {
-          try {
-            const result = buildContourGlow(gl, scene, root, maskLayer)
-            if (result) {
-              textureRef.current?.dispose()
-              textureRef.current = result.texture
-              setContour(result)
-              setActiveTexture(result.texture)
-            }
-          } catch (error) {
-            console.error('[underglow] contour failed', error)
-          }
-        }
       } else {
         stable += 1
+      }
+
+      // Tunggu tiga cek stabil supaya body/part yang menyusul tidak memicu
+      // readback berulang-ulang. Bila jumlah mesh berubah lagi (part telat
+      // termuat), kontur dibangun ulang setelah stabil kembali.
+      if (count > 0 && stable >= 3 && count !== lastBuilt) {
+        try {
+          const result = buildContourGlow(gl, scene, root, maskLayer)
+          if (result) {
+            textureRef.current?.dispose()
+            textureRef.current = result.texture
+            setContour(result)
+            setActiveTexture(result.texture)
+            lastBuilt = count
+          }
+        } catch (error) {
+          console.error('[underglow] contour failed', error)
+        }
       }
 
       tries += 1
